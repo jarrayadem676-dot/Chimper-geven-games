@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chimper Geven | شيمبر جيفن - منصة ألعاب PC الموثوقة</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts Arabic (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        cg: {
+                            bg: '#09090b',
+                            surface: '#111115',
+                            card: '#18181f',
+                            border: '#272732',
+                            red: '#e50914',
+                            redHover: '#b80710',
+                            mfBlue: '#0070f3',
+                            mfCyan: '#00a2ff',
+                            muted: '#9ca3af'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #09090b;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #e50914; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff1e29; }
+
+        .glass-header {
+            background: rgba(9, 9, 11, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-mediafire {
+            background: linear-gradient(135deg, #0070f3 0%, #00a2ff 100%);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px rgba(0, 112, 243, 0.35);
+        }
+        .btn-mediafire:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 162, 255, 0.5);
+            filter: brightness(1.08);
+        }
+
+        .game-card {
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(229, 9, 20, 0.65);
+            box-shadow: 0 12px 28px -8px rgba(229, 9, 20, 0.28);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-enter { animation: fadeSlideUp 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col selection:bg-cg-red selection:text-white">
+
+    <!-- ==================== HEADER (Glassmorphism) ==================== -->
+    <header class="glass-header sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-3">
+            
+            <!-- الشعار -->
+            <a href="#/" class="flex items-center gap-3 group shrink-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-cg-red to-red-800 rounded-xl flex items-center justify-center font-black text-2xl text-white shadow-lg shadow-red-600/30 group-hover:scale-105 transition">
+                    C
+                </div>
+                <div class="leading-tight">
+                    <div class="text-xl sm:text-2xl font-black tracking-wide">
+                        <span class="text-white">CHIMPER</span>
+                        <span class="text-cg-red">GEVEN</span>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-cg-muted font-semibold">شيمبر جيفن • ألعاب PC مفحوصة ومستقلة</p>
+                </div>
+            </a>
+
+            <!-- شريط البحث الفوري -->
+            <div class="w-full md:flex-1 md:max-w-lg order-3 md:order-2 relative">
+                <input type="text" id="searchInput" oninput="handleSearchInput()" onfocus="handleSearchInput()" autocomplete="off"
+                    placeholder="ابحث بأول حرف من اسم اللعبة مثل G, E, B, C..." 
+                    class="w-full bg-cg-card/90 text-white border border-cg-border rounded-xl py-2.5 px-4 pr-11 text-sm focus:outline-none focus:border-cg-mfCyan focus:ring-2 focus:ring-cg-mfBlue/20 transition placeholder:text-gray-500">
+                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <!-- قائمة الاقتراحات المنسدلة (تبدأ بنفس الحرف) -->
+                <div id="searchSuggestions" class="hidden absolute top-full right-0 left-0 mt-2 bg-cg-card/95 backdrop-blur-xl border border-cg-border rounded-2xl shadow-2xl max-h-80 overflow-y-auto z-[80] divide-y divide-cg-border/60"></div>
+            </div>
+
+            <!-- أزرار الهيدر (المفضلة + لوحة التحكم) -->
+            <div class="flex items-center gap-2 order-2 md:order-3 shrink-0">
+                <button onclick="openRandomGame()" class="bg-gradient-to-r from-cg-red to-orange-600 hover:brightness-110 text-white px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black transition flex items-center gap-1.5 shadow-lg shadow-red-600/25" title="اختر لي لعبة عشوائية">
+                    <i class="fa-solid fa-dice"></i>
+                    <span class="hidden lg:inline">لعبة عشوائية</span>
+                </button>
+                <button onclick="toggleFavoritesView()" id="favHeaderBtn" class="bg-cg-card hover:bg-cg-surface border border-cg-border hover:border-cg-red text-white px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-heart text-cg-red"></i>
+                    <span class="hidden sm:inline">المفضلة</span>
+                    <span id="favCount" class="bg-cg-red text-white text-[11px] font-black px-2 py-0.5 rounded-full min-w-[22px] text-center">0</span>
+                </button>
+                <a href="#/admin" id="adminHeaderBtn" class="relative bg-cg-card hover:bg-cg-surface border border-cg-border hover:border-amber-500/60 text-gray-200 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2" title="لوحة التحكم">
+                    <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                    <span class="hidden sm:inline">الإدارة</span>
+                    <span id="reportsBadgeHeader" class="hidden absolute -top-1.5 -left-1.5 bg-red-600 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-cg-bg">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== VIEW 1: HOME PAGE ==================== -->
+    <div id="homeView" class="flex-1 flex flex-col view-enter">
+        
+        <!-- HERO BANNER -->
+        <section class="relative overflow-hidden border-b border-cg-border">
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-red-900/30 via-cg-bg to-cg-bg z-0"></div>
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-900/20 via-transparent to-transparent z-0"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 py-8 sm:py-10 relative z-10">
+                <div id="heroContainer" class="bg-cg-surface/85 backdrop-blur-md border border-cg-border rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12 items-center">
+                    <!-- يُملأ ديناميكياً من JavaScript -->
+                </div>
+                <div id="heroTopList" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- قائمة الألعاب أعلى البانر -->
+                </div>
+
+                <!-- شريط إحصائيات حي وجذاب -->
+                <div class="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-cg-surface/90 border border-cg-border rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cg-red/15 text-cg-red flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-gamepad"></i></div>
+                        <div>
+                            <div id="statTotalGames" class="text-lg font-black text-white">0</div>
+                            <div class="text-[11px] text-cg-muted font-bold">لعبة فريدة بدون تكرار</div>
+                        </div>
+                    </div>
+                    <div class="bg-cg-surface/90 border border-cg-border rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-shield-heart"></i></div>
+                        <div>
+                            <div class="text-lg font-black text-emerald-400">98%</div>
+                            <div class="text-[11px] text-cg-muted font-bold">معدل صحة الروابط</div>
+                        </div>
+                    </div>
+                    <div class="bg-cg-surface/90 border border-cg-border rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cg-mfBlue/15 text-cg-mfCyan flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-layer-group"></i></div>
+                        <div>
+                            <div class="text-lg font-black text-white">6</div>
+                            <div class="text-[11px] text-cg-muted font-bold">تصنيفات متنوعة</div>
+                        </div>
+                    </div>
+                    <div class="bg-cg-surface/90 border border-cg-border rounded-2xl p-3.5 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-bolt"></i></div>
+                        <div>
+                            <div class="text-lg font-black text-white">3</div>
+                            <div class="text-[11px] text-cg-muted font-bold">سيرفرات تحميل سريعة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="max-w-7xl mx-auto px-4 py-8 w-full flex-1 space-y-8">
+
+            <!-- شريط آخر التحديثات -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-cg-red rounded-full inline-block"></span>
+                        آخر التحديثات والألعاب المضافة
+                    </h2>
+                    <span class="text-xs text-emerald-400 font-bold flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-circle-check"></i> روابط مفحوصة دورياً
+                    </span>
+                </div>
+                <div id="latestUpdatesBar" class="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+                    <!-- يُملأ ديناميكياً -->
+                </div>
+            </section>
+
+            <!-- شريط التصنيفات التفاعلي -->
+            <section class="space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cg-surface border border-cg-border rounded-2xl p-3 sm:p-4">
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="categoryBar">
+                        <button onclick="selectCategory('all')" data-cat="all" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-cg-red text-white shadow-lg shadow-red-600/25">الكل</button>
+                        <button onclick="selectCategory('أنمي')" data-cat="أنمي" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-cg-card text-gray-300 hover:text-white border border-cg-border"><i class="fa-solid fa-fire-flame-curved ml-1 text-pink-400"></i> أنمي</button>
+                        <button onclick="selectCategory('أكشن')" data-cat="أكشن" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-cg-card text-gray-300 hover:text-white border border-cg-border"><i class="fa-solid fa-crosshairs ml-1 text-red-400"></i> أكشن</button>
+                        <button onclick="selectCategory('عالم مفتوح')" data-cat="عالم مفتوح" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-cg-card text-gray-300 hover:text-white border border-cg-border"><i class="fa-solid fa-earth-americas ml-1 text-emerald-400"></i> عالم مفتوح</button>
+                        <button onclick="selectCategory('RPG')" data-cat="RPG" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-cg-card text-gray-300 hover:text-white border border-cg-border"><i class="fa-solid fa-dragon ml-1 text-amber-400"></i> RPG</button>
+                        <button onclick="selectCategory('رياضة')" data-cat="رياضة" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-cg-card text-gray-300 hover:text-white border border-cg-border"><i class="fa-solid fa-futbol ml-1 text-sky-400"></i> رياضة</button>
+                        <button onclick="selectCategory('رعب')" data-cat="رعب" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-cg-card text-gray-300 hover:text-white border border-cg-border"><i class="fa-solid fa-skull ml-1 text-purple-400"></i> رعب</button>
+                        <button onclick="selectCategory('سباقات')" data-cat="سباقات" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-cg-card text-gray-300 hover:text-white border border-cg-border"><i class="fa-solid fa-flag-checkered ml-1 text-orange-400"></i> سباقات</button>
+                    </div>
+
+                    <div class="shrink-0 flex items-center justify-between sm:justify-end gap-3 text-xs font-bold border-t sm:border-t-0 border-cg-border pt-2 sm:pt-0">
+                        <span id="activeViewLabel" class="text-cg-muted">عرض: الكل</span>
+                        <span id="resultsCount" class="bg-cg-mfBlue/15 text-cg-mfCyan border border-cg-mfBlue/30 px-3 py-1 rounded-lg">0 لعبة</span>
+                    </div>
+                </div>
+
+                <!-- شريط الفلاتر المتقدمة والترتيب (ميزة منافسة لـ wifi4games) -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-cg-surface/90 border border-cg-border rounded-2xl p-3">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span class="text-cg-muted ml-1"><i class="fa-solid fa-sliders text-cg-mfCyan ml-1"></i> الحجم:</span>
+                        <button type="button" onclick="selectSizeFilter('all')" data-size="all" class="size-btn px-3 py-1.5 rounded-xl bg-cg-mfBlue text-white transition">الكل</button>
+                        <button type="button" onclick="selectSizeFilter('light')" data-size="light" class="size-btn px-3 py-1.5 rounded-xl bg-cg-card border border-cg-border text-gray-300 hover:text-white transition"><i class="fa-solid fa-feather ml-1 text-emerald-400"></i> خفيفة (&lt;15GB)</button>
+                        <button type="button" onclick="selectSizeFilter('medium')" data-size="medium" class="size-btn px-3 py-1.5 rounded-xl bg-cg-card border border-cg-border text-gray-300 hover:text-white transition">متوسطة (15-50GB)</button>
+                        <button type="button" onclick="selectSizeFilter('heavy')" data-size="heavy" class="size-btn px-3 py-1.5 rounded-xl bg-cg-card border border-cg-border text-gray-300 hover:text-white transition"><i class="fa-solid fa-fire ml-1 text-orange-400"></i> ضخمة (&gt;50GB)</button>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <label for="sortSelect" class="text-cg-muted"><i class="fa-solid fa-arrow-down-wide-short ml-1"></i> ترتيب:</label>
+                        <select id="sortSelect" onchange="applyFiltersAndRender()" class="bg-cg-card border border-cg-border rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-cg-mfCyan">
+                            <option value="default">الافتراضي (الأشهر)</option>
+                            <option value="newest">الأحدث إصداراً</option>
+                            <option value="size-asc">الأصغر حجماً (للأجهزة الضعيفة)</option>
+                            <option value="size-desc">الأكبر حجماً</option>
+                            <option value="health">الأعلى صحة روابط</option>
+                            <option value="title">أبجدياً (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- قسم آخر الألعاب التي شاهدتها -->
+                <div id="recentlyViewedSection" class="hidden space-y-2.5 bg-cg-surface/70 border border-cg-border rounded-2xl p-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> آخر الألعاب التي شاهدتها
+                        </h3>
+                        <button type="button" onclick="clearRecentlyViewed()" class="text-[11px] text-cg-muted hover:text-red-400 transition font-bold">مسح السجل</button>
+                    </div>
+                    <div id="recentlyViewedBar" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <!-- شبكة الألعاب -->
+                <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"></div>
+
+                <!-- حالة عدم وجود نتائج -->
+                <div id="emptyState" class="hidden bg-cg-surface border border-cg-border rounded-3xl py-16 px-4 text-center space-y-4">
+                    <div class="w-20 h-20 mx-auto bg-cg-card border border-cg-border rounded-full flex items-center justify-center text-3xl text-cg-muted">
+                        <i class="fa-solid fa-ghost"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white">لم يتم العثور على أي ألعاب!</h3>
+                    <p class="text-sm text-cg-muted max-w-md mx-auto">جرب البحث باسم آخر أو أعد تعيين التصنيف لعرض جميع الألعاب.</p>
+                    <button onclick="resetFilters()" class="bg-cg-red hover:bg-cg-redHover text-white px-6 py-2.5 rounded-xl font-bold text-sm transition">
+                        عرض جميع الألعاب
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== VIEW 2: INDEPENDENT GAME PAGE ==================== -->
+    <div id="gamePageView" class="hidden flex-1 view-enter">
+        <!-- يُملأ ديناميكياً عند فتح #/game/:slug -->
+    </div>
+
+    <!-- ==================== VIEW 3: ADMIN PANEL ==================== -->
+    <div id="adminView" class="hidden flex-1 max-w-7xl mx-auto px-4 py-8 w-full view-enter">
+        
+        <!-- شاشة تسجيل الدخول -->
+        <div id="adminLoginBox" class="max-w-md mx-auto my-12 bg-cg-surface border border-cg-border rounded-3xl p-8 shadow-2xl text-center space-y-6">
+            <div class="w-16 h-16 mx-auto bg-amber-500/15 border border-amber-500/30 rounded-2xl flex items-center justify-center text-3xl text-amber-400">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black text-white">لوحة تحكم المسؤول</h2>
+                <p class="text-xs text-cg-muted mt-1">أدخل كلمة المرور لإدارة الألعاب والبلاغات وتصدير البيانات</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <input type="password" id="adminPasswordInput" placeholder="كلمة المرور (الافتراضية: admin123)" 
+                    class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-3 text-sm text-white text-center focus:outline-none focus:border-amber-400 transition">
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-black font-black py-3 rounded-xl text-sm transition">
+                    دخول للوحة التحكم
+                </button>
+            </form>
+            <p class="text-[11px] text-gray-500">كلمة المرور للتجربة: <code class="bg-cg-card px-2 py-0.5 rounded text-amber-300 font-bold">admin123</code></p>
+            <a href="#/" class="inline-block text-xs text-cg-muted hover:text-white transition"><i class="fa-solid fa-arrow-right ml-1"></i> العودة للموقع</a>
+        </div>
+
+        <!-- محتوى لوحة التحكم -->
+        <div id="adminDashboard" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-cg-surface border border-cg-border rounded-2xl p-5">
+                <div>
+                    <h1 class="text-2xl font-black text-white flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-400"></i> لوحة إدارة Chimper Geven
+                    </h1>
+                    <p class="text-xs text-cg-muted mt-1">جميع التعديلات تُحفظ تلقائياً في المتصفح (localStorage) ويمكنك تصديرها كملف JSON.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportGamesJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-export"></i> تصدير games.json
+                    </button>
+                    <button onclick="resetDefaultData()" class="bg-cg-card hover:bg-red-900/40 border border-cg-border text-red-400 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> استعادة الافتراضي
+                    </button>
+                    <button onclick="logoutAdmin()" class="bg-cg-card hover:bg-white/10 border border-cg-border text-white px-4 py-2.5 rounded-xl text-xs font-bold transition">
+                        خروج
+                    </button>
+                </div>
+            </div>
+
+            <!-- تبويبات لوحة التحكم -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button onclick="switchAdminTab('manage')" id="tabManageBtn" class="admin-tab px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cg-red text-white transition">
+                    <i class="fa-solid fa-gamepad ml-1.5"></i> إدارة الألعاب (<span id="adminGamesCount">0</span>)
+                </button>
+                <button onclick="switchAdminTab('add')" id="tabAddBtn" class="admin-tab px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cg-card border border-cg-border text-gray-300 hover:text-white transition">
+                    <i class="fa-solid fa-plus ml-1.5"></i> <span id="tabAddLabel">إضافة لعبة جديدة</span>
+                </button>
+                <button onclick="switchAdminTab('reports')" id="tabReportsBtn" class="admin-tab px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cg-card border border-cg-border text-gray-300 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> البلاغات
+                    <span id="adminReportsCount" class="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- تبويب 1: إدارة الألعاب -->
+            <div id="adminTabManage" class="bg-cg-surface border border-cg-border rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-cg-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <input type="text" id="adminSearchInput" oninput="renderAdminGamesTable()" placeholder="ابحث في الألعاب للإدارة..." 
+                        class="bg-cg-card border border-cg-border rounded-xl px-4 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cg-mfCyan w-full sm:w-80">
+                    <span class="text-xs text-cg-muted">انقر على "فحص اليوم" لتحديث تاريخ التحقق من الرابط فوراً.</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-xs sm:text-sm">
+                        <thead class="bg-cg-card text-cg-muted border-b border-cg-border">
+                            <tr>
+                                <th class="p-3.5">اللعبة</th>
+                                <th class="p-3.5">التصنيف</th>
+                                <th class="p-3.5">الإصدار / الحجم</th>
+                                <th class="p-3.5">آخر فحص</th>
+                                <th class="p-3.5 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminGamesTableBody" class="divide-y divide-cg-border/60"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- تبويب 2: إضافة / تعديل لعبة -->
+            <div id="adminTabAdd" class="hidden bg-cg-surface border border-cg-border rounded-2xl p-6">
+                <h3 id="gameFormTitle" class="text-lg font-black text-white mb-5">إضافة لعبة جديدة للمكتبة</h3>
+                <form id="adminGameForm" onsubmit="saveGameFromForm(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="hidden" id="formGameId">
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">اسم اللعبة *</label>
+                        <input type="text" id="formTitle" required placeholder="مثال: Ghost of Tsushima" class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">التصنيف *</label>
+                        <select id="formCategory" class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                            <option value="أنمي">أنمي</option>
+                            <option value="أكشن">أكشن</option>
+                            <option value="عالم مفتوح">عالم مفتوح</option>
+                            <option value="RPG">RPG</option>
+                            <option value="رياضة">رياضة</option>
+                            <option value="رعب">رعب</option>
+                            <option value="سباقات">سباقات</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">الحجم الدقيق *</label>
+                        <input type="text" id="formSize" required placeholder="مثال: 65 GB" class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">سنة الإصدار ورقم النسخة</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="formYear" placeholder="2025" class="bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                            <input type="text" id="formVersion" placeholder="v1.0.5" class="bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">رابط صورة الغلاف (اختياري - سيتم توليد بديل أنيق تلقائياً إن تُرك فارغاً)</label>
+                        <input type="url" id="formCover" placeholder="https://..." class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">نبذة عن اللعبة</label>
+                        <textarea id="formDesc" rows="3" placeholder="اكتب وصفاً مشوقاً للعبة..." class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-cg-mfCyan mb-1.5"><i class="fa-solid fa-cloud-arrow-down ml-1"></i> رابط MediaFire</label>
+                        <input type="url" id="formMediaFire" placeholder="https://www.mediafire.com/..." class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-amber-400 mb-1.5"><i class="fa-solid fa-bolt ml-1"></i> رابط Gofile (بديل)</label>
+                        <input type="url" id="formGofile" placeholder="https://gofile.io/..." class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-emerald-400 mb-1.5"><i class="fa-solid fa-download ml-1"></i> رابط Pixeldrain / Torrent</label>
+                        <input type="url" id="formPixeldrain" placeholder="https://pixeldrain.com/..." class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-300 mb-1.5">كلمة سر فك الضغط</label>
+                        <input type="text" id="formPassword" value="chimpergeven.com" class="w-full bg-cg-card border border-cg-border rounded-xl px-4 py-2.5 text-sm text-white focus:border-cg-mfCyan focus:outline-none">
+                    </div>
+
+                    <!-- متطلبات التشغيل -->
+                    <div class="md:col-span-2 bg-cg-card/60 border border-cg-border rounded-xl p-4 space-y-3">
+                        <h4 class="text-xs font-black text-amber-400"><i class="fa-solid fa-microchip ml-1"></i> متطلبات التشغيل (الحد الأدنى)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <input type="text" id="formMinCpu" placeholder="المعالج (CPU)" value="Intel Core i5-8400" class="bg-cg-surface border border-cg-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none">
+                            <input type="text" id="formMinRam" placeholder="الرام (RAM)" value="8 GB" class="bg-cg-surface border border-cg-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none">
+                            <input type="text" id="formMinGpu" placeholder="كرت الشاشة (GPU)" value="GTX 1060 6GB" class="bg-cg-surface border border-cg-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none">
+                            <input type="text" id="formMinStorage" placeholder="المساحة" value="60 GB SSD" class="bg-cg-surface border border-cg-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2 flex items-center gap-3 pt-2">
+                        <button type="submit" class="bg-cg-red hover:bg-cg-redHover text-white px-8 py-3 rounded-xl font-black text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> حفظ اللعبة
+                        </button>
+                        <button type="button" onclick="cancelEditGame()" class="bg-cg-card hover:bg-white/10 border border-cg-border text-gray-300 px-5 py-3 rounded-xl font-bold text-sm transition">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- تبويب 3: البلاغات عن الروابط المعطلة -->
+            <div id="adminTabReports" class="hidden bg-cg-surface border border-cg-border rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-black text-white">بلاغات الروابط المعطلة الواردة من الزوار</h3>
+                    <button onclick="clearAllReports()" class="text-xs text-red-400 hover:underline font-bold">مسح جميع البلاغات</button>
+                </div>
+                <div id="adminReportsList" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== REPORT BROKEN LINK MODAL ==================== -->
+    <div id="reportModal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeReportModal()">
+        <div class="bg-cg-surface border border-cg-border rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 view-enter" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> الإبلاغ عن رابط لا يعمل
+                </h3>
+                <button onclick="closeReportModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-cg-muted">سيصل البلاغ فوراً إلى لوحة تحكم المسؤول لفحص الرابط وإعادة رفعه.</p>
+            <form onsubmit="submitBrokenReport(event)" class="space-y-3">
+                <div class="bg-cg-card border border-cg-border rounded-xl p-3 text-xs">
+                    <span class="text-cg-muted">اللعبة:</span>
+                    <strong id="reportGameTitle" class="text-white mr-1"></strong>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">أي رابط لا يعمل؟</label>
+                    <select id="reportMirror" class="w-full bg-cg-card border border-cg-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none">
+                        <option value="MediaFire">رابط MediaFire</option>
+                        <option value="Gofile">رابط Gofile</option>
+                        <option value="Pixeldrain / Torrent">رابط Pixeldrain / Torrent</option>
+                        <option value="جميع الروابط">جميع الروابط</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">ملاحظة إضافية (اختياري)</label>
+                    <textarea id="reportNote" rows="2" placeholder="مثال: الملف محذوف أو يظهر خطأ 404..." class="w-full bg-cg-card border border-cg-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-black font-black py-3 rounded-xl text-sm transition">
+                    إرسال البلاغ الآن
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FULL GAME DETAILS MODAL (Opens on EVERY game click) ==================== -->
+    <div id="gameDetailsModal" class="hidden fixed inset-0 z-[105] bg-black/85 backdrop-blur-md overflow-y-auto p-3 sm:p-6" onclick="closeGameModal()">
+        <div class="max-w-5xl mx-auto my-4 bg-cg-surface border border-cg-border rounded-3xl shadow-2xl overflow-hidden view-enter" onclick="event.stopPropagation()">
+            <div class="sticky top-0 z-10 bg-cg-surface/95 backdrop-blur-md border-b border-cg-border px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-black text-white">
+                    <i class="fa-solid fa-gamepad text-cg-red"></i>
+                    <span id="modalGameHeaderTitle">تفاصيل اللعبة</span>
+                </div>
+                <button type="button" onclick="closeGameModal()" class="w-9 h-9 rounded-xl bg-cg-card border border-cg-border hover:border-cg-red text-gray-300 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <div id="gameDetailsModalBody" class="p-5 sm:p-8"></div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREENSHOT LIGHTBOX MODAL ==================== -->
+    <div id="lightboxModal" class="hidden fixed inset-0 z-[130] bg-black/95 backdrop-blur-md flex items-center justify-center p-4" onclick="closeLightbox()">
+        <button type="button" onclick="closeLightbox()" class="fixed top-5 left-5 w-11 h-11 rounded-2xl bg-cg-card/90 border border-cg-border hover:border-cg-red text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div class="max-w-5xl w-full text-center space-y-3" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src="" alt="Screenshot" class="w-full max-h-[82vh] object-contain rounded-2xl border border-cg-border bg-black shadow-2xl">
+            <div id="lightboxCaption" class="text-xs sm:text-sm font-bold text-gray-300"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[150] hidden bg-cg-card border border-emerald-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-bold">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- زر الصعود للأعلى -->
+    <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hidden fixed bottom-6 right-6 z-[95] w-11 h-11 rounded-2xl bg-cg-red hover:bg-cg-redHover text-white shadow-xl shadow-red-600/30 flex items-center justify-center transition hover:-translate-y-1" title="الصعود للأعلى">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-cg-surface border-t border-cg-border py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-cg-red rounded-lg flex items-center justify-center font-black text-white">C</div>
+                <span class="font-black text-sm tracking-wide">CHIMPER <span class="text-cg-red">GEVEN</span></span>
+            </div>
+            <p class="text-xs text-cg-muted font-semibold">
+                جميع الحقوق محفوظة © 2026 - Chimper Geven • صفحات مستقلة وروابط مفحوصة
+            </p>
+            <a href="#/admin" class="text-xs text-amber-400 hover:underline font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved"></i> بوابة الإدارة
+            </a>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const STORAGE_KEYS = {
+            GAMES: 'cg_games_v20',
+            FAVS: 'cg_favs_v2',
+            REPORTS: 'cg_reports_v2',
+            ADMIN_AUTH: 'cg_admin_auth_v2',
+            RECENT: 'cg_recent_v1'
+        };
+
+        const TODAY_ISO = new Date().toISOString().split('T')[0];
+        const TODAY_DATE = new Date().toLocaleDateString('ar-EG');
+
+        let gamesList = [];
+        let favorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS)) || [];
+        let recentlyViewed = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECENT)) || [];
+        let reports = JSON.parse(localStorage.getItem(STORAGE_KEYS.REPORTS)) || [];
+        let currentCategory = 'all';
+        let currentSizeFilter = 'all';
+        let showOnlyFavorites = false;
+        let currentReportGameId = null;
+        let heroIndex = 0;
+        let heroTimer = null;
+        let visibleGamesLimit = 60;
+        let isHeroPaused = false;
+
+        function slugify(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9\u0600-\u06FF]+/g, '-')
+                .replace(/^-+|-+$/g, '') || 'game';
+        }
+
+        function createFallbackPosterDataURI(title, category = 'PC') {
+            const safeTitle = String(title || 'Game').slice(0, 26).replace(/[<>&"]/g, '');
+            const safeCat = String(category || 'PC').replace(/[<>&"]/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#18181f"/>
+                        <stop offset="100%" stop-color="#09090b"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="900" fill="url(#bg)"/>
+                <rect x="24" y="24" width="552" height="852" rx="28" fill="none" stroke="#e50914" stroke-opacity="0.45" stroke-width="4"/>
+                <text x="300" y="400" text-anchor="middle" fill="#e50914" font-family="Cairo, sans-serif" font-size="34" font-weight="900">${safeCat}</text>
+                <text x="300" y="465" text-anchor="middle" fill="#ffffff" font-family="Cairo, sans-serif" font-size="30" font-weight="800">${safeTitle}</text>
+                <text x="300" y="520" text-anchor="middle" fill="#9ca3af" font-family="Cairo, sans-serif" font-size="20">CHIMPER GEVEN</text>
+            </svg>`;
+            return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        }
+
+        function buildDefaultGames() {
+            const featured = [
+                { title: 'EA SPORTS FC 27', category: 'رياضة', size: '60 GB', year: '2026', appId: 2669320 },
+                { title: 'Forza Horizon 6', category: 'سباقات', size: '167 GB', year: '2026', appId: 2483190 },
+                { title: 'Watch Dogs 2', category: 'عالم مفتوح', size: '50 GB', year: '2016', appId: 447040 },
+                { title: 'Black Myth: Wukong', category: 'RPG', size: '130 GB', year: '2024', appId: 2358720 },
+                { title: 'Grand Theft Auto V', category: 'عالم مفتوح', size: '110 GB', year: '2023', appId: 271590 },
+                { title: 'Call of Duty: Modern Warfare III', category: 'أكشن', size: '145 GB', year: '2024', appId: 2519060 },
+                { title: 'Starfield', category: 'RPG', size: '125 GB', year: '2024', appId: 1716740 },
+                { title: 'Dragon\'s Dogma 2', category: 'RPG', size: '70 GB', year: '2024', appId: 2054970 },
+                { title: 'EA SPORTS FC 25', category: 'رياضة', size: '50 GB', year: '2024', appId: 2669320 },
+                { title: 'Red Dead Redemption 2', category: 'عالم مفتوح', size: '120 GB', year: '2023', appId: 1174180 },
+                { title: 'God of War Ragnarök', category: 'أكشن', size: '190 GB', year: '2024', appId: 2322010 },
+                { title: 'Cyberpunk 2077', category: 'عالم مفتوح', size: '85 GB', year: '2023', appId: 1091500 },
+                { title: 'ELDEN RING', category: 'RPG', size: '60 GB', year: '2024', appId: 1245620 },
+                { title: 'Ghost of Tsushima', category: 'أكشن', size: '65 GB', year: '2024', appId: 2215430 },
+                { title: 'Alan Wake 2', category: 'رعب', size: '86 GB', year: '2024', appId: 108710 },
+                { title: 'Baldur\'s Gate 3', category: 'RPG', size: '150 GB', year: '2023', appId: 1086940 },
+                { title: 'Forza Horizon 5', category: 'سباقات', size: '110 GB', year: '2023', appId: 1551360 },
+                { title: 'TEKKEN 8', category: 'أكشن', size: '100 GB', year: '2024', appId: 1778820 },
+                { title: 'Resident Evil 4', category: 'رعب', size: '60 GB', year: '2024', appId: 2050650 },
+                { title: 'Hogwarts Legacy', category: 'RPG', size: '85 GB', year: '2023', appId: 990080 },
+                { title: 'Marvel\'s Spider-Man Remastered', category: 'عالم مفتوح', size: '75 GB', year: '2023', appId: 1817070 },
+                { title: 'The Last of Us Part I', category: 'أكشن', size: '100 GB', year: '2023', appId: 1888930 },
+                { title: 'HELLDIVERS 2', category: 'أكشن', size: '100 GB', year: '2024', appId: 553850 },
+                ['Grandblue Fantasy: Relink', 'RPG', '90 GB', '2024', 881020],
+                ['Mafia: Definitive', 'عالم مفتوح', '50 GB', '2020', 1030840],
+                ['Cyberpunk 2077: Ultimate', 'عالم مفتوح', '85 GB', '2024', 1091500],
+                ['Hollow Knight: Silksong', 'أكشن', '12 GB', '2025', 1030300],
+                ['Grand Theft Auto VI', 'عالم مفتوح', '150 GB', '2026', 271590],
+                ['Elden Ring Nightreign', 'RPG', '65 GB', '2025', 2622380],
+                ['Ghost of Yōtei', 'أكشن', '80 GB', '2025', 2215430],
+                ['Subnautica 2', 'عالم مفتوح', '25 GB', '2025', 1962700],
+                ['Dying Light: The Beast', 'رعب', '45 GB', '2025', 3008130],
+                ['Borderlands 4', 'أكشن', '90 GB', '2025', 1285190],
+                ['Metal Gear Solid Delta', 'أكشن', '100 GB', '2025', 2417610]
+            ].map(item => Array.isArray(item)
+                ? { title: item[0], category: item[1], size: item[2], year: item[3], appId: item[4] }
+                : item
+            );
+
+            const moreGames = [
+                ['Dragon Ball: Sparking! ZERO', 'أنمي', '29 GB', '2024', 1790600],
+                ['DRAGON BALL Z: KAKAROT', 'أنمي', '36 GB', '2020', 851850],
+                ['DRAGON BALL XENOVERSE 2', 'أنمي', '28 GB', '2016', 454650],
+                ['DRAGON BALL XENOVERSE', 'أنمي', '10 GB', '2015', 323470],
+                ['DRAGON BALL: THE BREAKERS', 'أنمي', '10 GB', '2022', 1276760],
+                ['Dragon Ball FighterZ', 'أنمي', '6 GB', '2018', 678950],
+                ['ONE PIECE: PIRATE WARRIORS 3', 'أنمي', '13 GB', '2015', 331600],
+                ['ONE PIECE: World Seeker', 'أنمي', '25 GB', '2019', 755500],
+                ['ONE PIECE: Burning Blood', 'أنمي', '15 GB', '2016', 425220],
+                ['ONE PIECE ODYSSEY', 'أنمي', '35 GB', '2023', 814000],
+                ['NARUTO SHIPPUDEN: Ultimate Ninja STORM 4', 'أنمي', '40 GB', '2016', 349040],
+                ['NARUTO SHIPPUDEN: Ultimate Ninja STORM 3 Full Burst HD', 'أنمي', '8 GB', '2017', 234670],
+                ['NARUTO SHIPPUDEN: Ultimate Ninja STORM 2', 'أنمي', '8 GB', '2017', 543870],
+                ['NARUTO: Ultimate Ninja STORM', 'أنمي', '8 GB', '2017', 495140],
+                ['NARUTO SHIPPUDEN: Ultimate Ninja STORM Revolution', 'أنمي', '8 GB', '2014', 272510],
+                ['NARUTO TO BORUTO: SHINOBI STRIKER', 'أنمي', '40 GB', '2018', 633230],
+                ['Jujutsu Kaisen Cursed Clash', 'أنمي', '10 GB', '2024', 1877020],
+                ['Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles', 'أنمي', '25 GB', '2021', 1490890],
+                ['Naruto x Boruto Ultimate Ninja Storm Connections', 'أنمي', '31 GB', '2023', 1020790],
+                ['One Piece: Pirate Warriors 4', 'أنمي', '25 GB', '2020', 1089090],
+                ['My Hero One\'s Justice 2', 'أنمي', '12 GB', '2020', 1058450],
+                ['Bleach: Rebirth of Souls', 'أنمي', '75 GB', '2025', 1689620],
+                ['Attack on Titan 2', 'أنمي', '40 GB', '2018', 601050],
+                ['Jump Force', 'أنمي', '17 GB', '2019', 816020],
+                ['Metaphor: ReFantazio', 'أنمي', '93 GB', '2024', 2679460],
+                ['Persona 5 Royal', 'أنمي', '41 GB', '2022', 1687950],
+                ['Persona 3 Reload', 'أنمي', '30 GB', '2024', 2161700],
+                ['Tales of Arise', 'أنمي', '45 GB', '2021', 740130],
+                ['Scarlet Nexus', 'أنمي', '50 GB', '2021', 775500],
+                ['Code Vein', 'أنمي', '35 GB', '2019', 678960],
+                ['Granblue Fantasy: Relink', 'أنمي', '90 GB', '2024', 881020],
+                ['NieR: Automata', 'أنمي', '50 GB', '2017', 524220],
+                ['Wuthering Waves', 'أنمي', '30 GB', '2024', 3513350],
+                ['Solo Leveling: ARISE', 'أنمي', '20 GB', '2024', 2373990],
+                ['Guilty Gear -Strive-', 'أنمي', '25 GB', '2021', 1384160],
+                ['Hunter x Hunter Nen x Impact', 'أنمي', '15 GB', '2025', 2456420],
+                ['Fate/Samurai Remnant', 'أنمي', '25 GB', '2023', 1902690],
+                ['Assassin\'s Creed Mirage', 'عالم مفتوح', '40 GB', '2024', 3035570],
+                ['Assassin\'s Creed Valhalla', 'عالم مفتوح', '160 GB', '2022', 2208920],
+                ['Assassin\'s Creed Odyssey', 'عالم مفتوح', '110 GB', '2018', 812140],
+                ['Assassin\'s Creed Origins', 'عالم مفتوح', '75 GB', '2017', 582160],
+                ['Assassin\'s Creed Unity', 'عالم مفتوح', '50 GB', '2014', 289650],
+                ['Assassin\'s Creed Syndicate', 'عالم مفتوح', '50 GB', '2015', 368500],
+                ['Assassin\'s Creed IV Black Flag', 'عالم مفتوح', '30 GB', '2013', 242050],
+                ['Assassin\'s Creed II', 'عالم مفتوح', '8 GB', '2009', 33230],
+                ['Assassin\'s Creed Brotherhood', 'عالم مفتوح', '8 GB', '2010', 48190],
+                ['Assassin\'s Creed III Remastered', 'عالم مفتوح', '45 GB', '2019', 911400],
+                ['Resident Evil Village', 'رعب', '35 GB', '2021', 1196590],
+                ['Resident Evil 2', 'رعب', '26 GB', '2019', 883710],
+                ['Resident Evil 3', 'رعب', '24 GB', '2020', 952060],
+                ['Resident Evil 7 Biohazard', 'رعب', '30 GB', '2017', 418370],
+                ['Resident Evil 6', 'رعب', '16 GB', '2012', 221040],
+                ['Resident Evil 5', 'رعب', '15 GB', '2009', 21690],
+                ['SILENT HILL 2', 'رعب', '50 GB', '2024', 2124490],
+                ['Dead Space', 'رعب', '50 GB', '2023', 1693980],
+                ['The Callisto Protocol', 'رعب', '75 GB', '2022', 1544020],
+                ['Dying Light 2 Stay Human', 'عالم مفتوح', '60 GB', '2022', 534380],
+                ['Dying Light', 'عالم مفتوح', '40 GB', '2015', 239140],
+                ['Days Gone', 'عالم مفتوح', '70 GB', '2021', 1259420],
+                ['Horizon Zero Dawn', 'عالم مفتوح', '75 GB', '2020', 1151640],
+                ['Horizon Forbidden West', 'عالم مفتوح', '150 GB', '2024', 2420110],
+                ['Death Stranding', 'عالم مفتوح', '80 GB', '2020', 1190460],
+                ['Marvel\'s Spider-Man: Miles Morales', 'عالم مفتوح', '75 GB', '2022', 1817190],
+                ['Ratchet & Clank: Rift Apart', 'أكشن', '75 GB', '2023', 1895880],
+                ['Returnal', 'أكشن', '60 GB', '2023', 1649240],
+                ['UNCHARTED: Legacy of Thieves', 'أكشن', '126 GB', '2022', 1659420],
+                ['God of War', 'أكشن', '70 GB', '2022', 1593500],
+                ['Detriot: Become Human', 'أكشن', '55 GB', '2020', 1222140],
+                ['Heavy Rain', 'أكشن', '35 GB', '2020', 960910],
+                ['Beyond: Two Souls', 'أكشن', '49 GB', '2020', 960990],
+                ['Control', 'أكشن', '42 GB', '2020', 870780],
+                ['Quantum Break', 'أكشن', '68 GB', '2016', 474960],
+                ['Max Payne 3', 'أكشن', '35 GB', '2012', 204100],
+                ['L.A. Noire', 'عالم مفتوح', '16 GB', '2011', 110800],
+                ['Mafia: Definitive Edition', 'عالم مفتوح', '50 GB', '2020', 1030840],
+                ['Mafia II', 'عالم مفتوح', '45 GB', '2020', 1030830],
+                ['Mafia III', 'عالم مفتوح', '50 GB', '2016', 360430],
+                ['Watch Dogs', 'عالم مفتوح', '25 GB', '2014', 243470],
+                ['Watch Dogs 2', 'عالم مفتوح', '50 GB', '2016', 447040],
+                ['Watch Dogs: Legion', 'عالم مفتوح', '45 GB', '2020', 2239550],
+                ['Sleeping Dogs', 'عالم مفتوح', '20 GB', '2014', 307690],
+                ['Saints Row', 'عالم مفتوح', '50 GB', '2022', 742420],
+                ['Saints Row IV', 'عالم مفتوح', '10 GB', '2013', 206420],
+                ['Saints Row: The Third', 'عالم مفتوح', '10 GB', '2011', 55230],
+                ['Just Cause 3', 'عالم مفتوح', '54 GB', '2015', 225540],
+                ['Just Cause 4', 'عالم مفتوح', '59 GB', '2018', 517630],
+                ['Far Cry 6', 'عالم مفتوح', '60 GB', '2021', 2369390],
+                ['Far Cry 5', 'عالم مفتوح', '40 GB', '2018', 552520],
+                ['Far Cry New Dawn', 'عالم مفتوح', '30 GB', '2019', 939960],
+                ['Far Cry 4', 'عالم مفتوح', '30 GB', '2014', 298110],
+                ['Far Cry 3', 'عالم مفتوح', '15 GB', '2012', 220240],
+                ['Far Cry Primal', 'عالم مفتوح', '20 GB', '2016', 371660],
+                ['Ghost Recon Wildlands', 'عالم مفتوح', '69 GB', '2017', 460930],
+                ['Ghost Recon Breakpoint', 'عالم مفتوح', '65 GB', '2019', 2231380],
+                ['The Division 2', 'أكشن', '75 GB', '2019', 2221490],
+                ['Rainbow Six Siege', 'أكشن', '85 GB', '2015', 359550],
+                ['Splinter Cell Blacklist', 'أكشن', '25 GB', '2013', 235600],
+                ['Metal Gear Solid V: The Phantom Pain', 'أكشن', '28 GB', '2015', 287700],
+                ['Metal Gear Rising: Revengeance', 'أكشن', '25 GB', '2014', 235460],
+                ['Devil May Cry 5', 'أكشن', '35 GB', '2019', 601150],
+                ['Devil May Cry 4', 'أكشن', '27 GB', '2015', 329050],
+                ['Bayonetta', 'أكشن', '20 GB', '2017', 460790],
+                ['NieR:Automata', 'RPG', '50 GB', '2017', 524220],
+                ['NieR Replicant', 'RPG', '26 GB', '2021', 1113560],
+                ['Final Fantasy VII Remake', 'RPG', '100 GB', '2021', 1462040],
+                ['Final Fantasy XVI', 'RPG', '170 GB', '2024', 2515020],
+                ['Final Fantasy XV', 'RPG', '100 GB', '2018', 637650],
+                ['Persona 5 Royal', 'RPG', '41 GB', '2022', 1687950],
+                ['Persona 3 Reload', 'RPG', '30 GB', '2024', 2161700],
+                ['Metaphor: ReFantazio', 'RPG', '93 GB', '2024', 2679460],
+                ['Like a Dragon: Infinite Wealth', 'RPG', '82 GB', '2024', 2072450],
+                ['Yakuza: Like a Dragon', 'RPG', '40 GB', '2020', 1235140],
+                ['Yakuza 0', 'أكشن', '25 GB', '2018', 638970],
+                ['Dark Souls III', 'RPG', '25 GB', '2016', 374320],
+                ['Dark Souls II', 'RPG', '23 GB', '2015', 335300],
+                ['Dark Souls: Remastered', 'RPG', '8 GB', '2018', 570940],
+                ['Nioh 2', 'RPG', '85 GB', '2021', 1325200],
+                ['Nioh', 'RPG', '80 GB', '2017', 485510],
+                ['Wo Long: Fallen Dynasty', 'RPG', '60 GB', '2023', 1448440],
+                ['ARMORED CORE VI', 'أكشن', '60 GB', '2023', 1888160],
+                ['Lords of the Fallen', 'RPG', '45 GB', '2023', 1501750],
+                ['Monster Hunter: World', 'RPG', '52 GB', '2018', 582010],
+                ['Monster Hunter Rise', 'RPG', '36 GB', '2022', 1446780],
+                ['Skyrim Special Edition', 'RPG', '12 GB', '2016', 489830],
+                ['Fallout 4', 'RPG', '30 GB', '2015', 377160],
+                ['Fallout: New Vegas', 'RPG', '10 GB', '2010', 22380],
+                ['Fallout 76', 'RPG', '80 GB', '2020', 1151340],
+                ['The Outer Worlds', 'RPG', '40 GB', '2019', 578650],
+                ['Mass Effect Legendary Edition', 'RPG', '120 GB', '2021', 1328670],
+                ['Dragon Age: Inquisition', 'RPG', '26 GB', '2014', 1222690],
+                ['Divinity: Original Sin 2', 'RPG', '60 GB', '2017', 435150],
+                ['Diablo IV', 'RPG', '90 GB', '2023', 2344520],
+                ['Path of Exile 2', 'RPG', '100 GB', '2024', 2694490],
+                ['Last Epoch', 'RPG', '22 GB', '2024', 899770],
+                ['Grim Dawn', 'RPG', '5 GB', '2016', 219990],
+                ['Hades', 'أكشن', '15 GB', '2020', 1145360],
+                ['Hades II', 'أكشن', '10 GB', '2024', 1145350],
+                ['Hollow Knight', 'أكشن', '9 GB', '2017', 367520],
+                ['Dead Cells', 'أكشن', '500 MB', '2018', 588650],
+                ['Cuphead', 'أكشن', '4 GB', '2017', 268910],
+                ['Ori and the Will of the Wisps', 'أكشن', '20 GB', '2020', 1057090],
+                ['Ori and the Blind Forest', 'أكشن', '11 GB', '2015', 387290],
+                ['Celeste', 'أكشن', '1.2 GB', '2018', 504230],
+                ['Sifu', 'أكشن', '22 GB', '2022', 2138710],
+                ['Ghostrunner', 'أكشن', '22 GB', '2020', 1139900],
+                ['Ghostrunner 2', 'أكشن', '65 GB', '2023', 2144740],
+                ['Batman: Arkham Knight', 'عالم مفتوح', '45 GB', '2015', 208650],
+                ['Batman: Arkham City', 'عالم مفتوح', '17 GB', '2011', 200260],
+                ['Batman: Arkham Asylum', 'عالم مفتوح', '8 GB', '2009', 35140],
+                ['Middle-earth: Shadow of War', 'عالم مفتوح', '100 GB', '2017', 356190],
+                ['Middle-earth: Shadow of Mordor', 'عالم مفتوح', '42 GB', '2014', 241930],
+                ['Mad Max', 'عالم مفتوح', '32 GB', '2015', 234140],
+                ['Doom', 'أكشن', '55 GB', '2016', 379720],
+                ['Wolfenstein II', 'أكشن', '55 GB', '2017', 612880],
+                ['Wolfenstein: The New Order', 'أكشن', '50 GB', '2014', 201810],
+                ['Metro Exodus', 'أكشن', '59 GB', '2019', 412020],
+                ['Metro Last Light', 'أكشن', '10 GB', '2014', 287390],
+                ['Metro 2033 Redux', 'أكشن', '10 GB', '2014', 286690],
+                ['Bioshock Infinite', 'أكشن', '20 GB', '2013', 8870],
+                ['Bioshock Remastered', 'أكشن', '25 GB', '2016', 409710],
+                ['Dishonored', 'أكشن', '9 GB', '2012', 205100],
+                ['Dishonored 2', 'أكشن', '60 GB', '2016', 403640],
+                ['Prey', 'أكشن', '20 GB', '2017', 480490],
+                ['Deathloop', 'أكشن', '30 GB', '2021', 1252330],
+                ['Half-Life 2', 'أكشن', '6.5 GB', '2004', 220],
+                ['Portal 2', 'أكشن', '8 GB', '2011', 620],
+                ['Black Mesa', 'أكشن', '20 GB', '2020', 362890],
+                ['Garry\'s Mod', 'عالم مفتوح', '5 GB', '2006', 4000],
+                ['Rust', 'عالم مفتوح', '25 GB', '2018', 252490],
+                ['ARK: Survival Evolved', 'عالم مفتوح', '60 GB', '2017', 346110],
+                ['ARK: Survival Ascended', 'عالم مفتوح', '70 GB', '2023', 2399830],
+                ['DayZ', 'عالم مفتوح', '25 GB', '2018', 221100],
+                ['The Forest', 'رعب', '5 GB', '2018', 242760],
+                ['Sons Of The Forest', 'رعب', '20 GB', '2024', 1326470],
+                ['Subnautica', 'عالم مفتوح', '20 GB', '2018', 264710],
+                ['Subnautica: Below Zero', 'عالم مفتوح', '15 GB', '2021', 848450],
+                ['No Man\'s Sky', 'عالم مفتوح', '15 GB', '2016', 275850],
+                ['Valheim', 'عالم مفتوح', '1.5 GB', '2021', 892970],
+                ['Terraria', 'عالم مفتوح', '500 MB', '2011', 105600],
+                ['Stardew Valley', 'RPG', '500 MB', '2016', 413150],
+                ['Raft', 'عالم مفتوح', '10 GB', '2022', 648800],
+                ['Green Hell', 'عالم مفتوح', '8 GB', '2019', 815370],
+                ['7 Days to Die', 'رعب', '15 GB', '2024', 251570],
+                ['Project Zomboid', 'رعب', '5 GB', '2013', 108600],
+                ['State of Decay 2', 'رعب', '20 GB', '2020', 495420],
+                ['World War Z', 'أكشن', '50 GB', '2021', 699130],
+                ['Back 4 Blood', 'أكشن', '40 GB', '2021', 924970],
+                ['Dead Island 2', 'رعب', '70 GB', '2024', 934700],
+                ['Phasmophobia', 'رعب', '21 GB', '2020', 739630],
+                ['Outlast', 'رعب', '5 GB', '2013', 238320],
+                ['Outlast 2', 'رعب', '30 GB', '2017', 414700],
+                ['The Outlast Trials', 'رعب', '40 GB', '2024', 1304930],
+                ['Amnesia: The Bunker', 'رعب', '35 GB', '2023', 1944430],
+                ['Alien: Isolation', 'رعب', '35 GB', '2014', 214490],
+                ['SOMA', 'رعب', '25 GB', '2015', 282140],
+                ['Little Nightmares', 'رعب', '10 GB', '2017', 424840],
+                ['Little Nightmares II', 'رعب', '20 GB', '2021', 860510],
+                ['Visage', 'رعب', '10 GB', '2020', 594330],
+                ['MADiSON', 'رعب', '10 GB', '2022', 1670870],
+                ['Layers of Fear', 'رعب', '20 GB', '2023', 1946700],
+                ['The Medium', 'رعب', '55 GB', '2021', 1293160],
+                ['The Quarry', 'رعب', '50 GB', '2022', 1577120],
+                ['Until Dawn', 'رعب', '70 GB', '2024', 2172010],
+                ['Dead by Daylight', 'رعب', '50 GB', '2016', 381210],
+                ['Lethal Company', 'رعب', '1 GB', '2023', 1966720],
+                ['Call of Duty: Modern Warfare II', 'أكشن', '125 GB', '2022', 1938090],
+                ['Call of Duty: Black Ops III', 'أكشن', '100 GB', '2015', 311210],
+                ['Call of Duty: Black Ops II', 'أكشن', '16 GB', '2012', 202970],
+                ['Call of Duty: Black Ops', 'أكشن', '12 GB', '2010', 42700],
+                ['Call of Duty: WWII', 'أكشن', '90 GB', '2017', 476600],
+                ['Call of Duty: Infinite Warfare', 'أكشن', '70 GB', '2016', 292730],
+                ['Call of Duty: Ghosts', 'أكشن', '40 GB', '2013', 209160],
+                ['Battlefield 1', 'أكشن', '50 GB', '2016', 1238840],
+                ['Battlefield V', 'أكشن', '50 GB', '2018', 1238810],
+                ['Battlefield 2042', 'أكشن', '100 GB', '2021', 1517290],
+                ['Battlefield 4', 'أكشن', '30 GB', '2013', 1238860],
+                ['Battlefield 3', 'أكشن', '20 GB', '2011', 1238820],
+                ['Titanfall 2', 'أكشن', '45 GB', '2016', 1237970],
+                ['Halo Infinite', 'أكشن', '50 GB', '2021', 1240440],
+                ['Halo: The Master Chief Collection', 'أكشن', '43 GB', '2019', 976730],
+                ['Destiny 2', 'أكشن', '105 GB', '2019', 1085660],
+                ['Warframe', 'أكشن', '50 GB', '2013', 230410],
+                ['Borderlands 3', 'أكشن', '75 GB', '2020', 397540],
+                ['Borderlands 2', 'أكشن', '13 GB', '2012', 49520],
+                ['PAYDAY 2', 'أكشن', '83 GB', '2013', 218620],
+                ['PAYDAY 3', 'أكشن', '40 GB', '2023', 1272080],
+                ['Ready or Not', 'أكشن', '60 GB', '2023', 1144200],
+                ['Insurgency: Sandstorm', 'أكشن', '40 GB', '2018', 581320],
+                ['Squad', 'أكشن', '65 GB', '2020', 393380],
+                ['Hell Let Loose', 'أكشن', '30 GB', '2021', 686810],
+                ['Arma 3', 'أكشن', '45 GB', '2013', 107410],
+                ['Escape from Tarkov', 'أكشن', '40 GB', '2023', 2507950],
+                ['Sniper Elite 5', 'أكشن', '85 GB', '2022', 1029690],
+                ['Sniper Elite 4', 'أكشن', '50 GB', '2017', 312660],
+                ['HITMAN World of Assassination', 'أكشن', '60 GB', '2022', 1659040],
+                ['Hitman: Absolution', 'أكشن', '24 GB', '2012', 203140],
+                ['Tomb Raider', 'أكشن', '12 GB', '2013', 203160],
+                ['Rise of the Tomb Raider', 'أكشن', '25 GB', '2016', 391220],
+                ['Shadow of the Tomb Raider', 'أكشن', '40 GB', '2018', 750920],
+                ['Star Wars Jedi: Fallen Order', 'أكشن', '55 GB', '2019', 1172380],
+                ['Star Wars Jedi: Survivor', 'أكشن', '155 GB', '2023', 1774580],
+                ['STAR WARS Battlefront II', 'أكشن', '90 GB', '2017', 1237950],
+                ['Forza Horizon 4', 'سباقات', '80 GB', '2021', 1293830],
+                ['Forza Motorsport', 'سباقات', '130 GB', '2023', 2440510],
+                ['Need for Speed Unbound', 'سباقات', '50 GB', '2022', 1846380],
+                ['Need for Speed Heat', 'سباقات', '50 GB', '2019', 1222680],
+                ['Need for Speed Payback', 'سباقات', '30 GB', '2017', 1262580],
+                ['Need for Speed', 'سباقات', '30 GB', '2016', 1262540],
+                ['Need for Speed Most Wanted', 'سباقات', '20 GB', '2012', 1262560],
+                ['Need for Speed Rivals', 'سباقات', '30 GB', '2013', 1262600],
+                ['Need for Speed Hot Pursuit Remastered', 'سباقات', '45 GB', '2020', 1328660],
+                ['Assetto Corsa', 'سباقات', '15 GB', '2014', 244210],
+                ['Assetto Corsa Competizione', 'سباقات', '50 GB', '2019', 805550],
+                ['BeamNG.drive', 'سباقات', '45 GB', '2015', 284160],
+                ['Euro Truck Simulator 2', 'سباقات', '25 GB', '2012', 227300],
+                ['American Truck Simulator', 'سباقات', '25 GB', '2016', 270880],
+                ['F1 24', 'سباقات', '100 GB', '2024', 2488620],
+                ['F1 23', 'سباقات', '80 GB', '2023', 2108330],
+                ['DiRT Rally 2.0', 'سباقات', '100 GB', '2019', 690790],
+                ['EA SPORTS WRC', 'سباقات', '80 GB', '2023', 1849250],
+                ['The Crew Motorfest', 'سباقات', '40 GB', '2024', 2698940],
+                ['The Crew 2', 'سباقات', '57 GB', '2018', 646910],
+                ['CarX Drift Racing Online', 'سباقات', '6 GB', '2017', 635260],
+                ['Burnout Paradise Remastered', 'سباقات', '8 GB', '2018', 1238080],
+                ['Rocket League', 'رياضة', '20 GB', '2015', 252950],
+                ['EA SPORTS FC 24', 'رياضة', '100 GB', '2023', 2195250],
+                ['FIFA 22', 'رياضة', '50 GB', '2021', 1506830],
+                ['eFootball 2024', 'رياضة', '50 GB', '2023', 1665460],
+                ['Football Manager 2024', 'رياضة', '7 GB', '2023', 2252570],
+                ['Football Manager 2023', 'رياضة', '7 GB', '2022', 1904540],
+                ['NBA 2K24', 'رياضة', '150 GB', '2023', 2338770],
+                ['NBA 2K25', 'رياضة', '150 GB', '2024', 2878980],
+                ['WWE 2K24', 'رياضة', '90 GB', '2024', 2315690],
+                ['WWE 2K23', 'رياضة', '80 GB', '2023', 1942660],
+                ['Madden NFL 24', 'رياضة', '50 GB', '2023', 2140330],
+                ['TopSpin 2K25', 'رياضة', '30 GB', '2024', 1785650],
+                ['PGA TOUR 2K23', 'رياضة', '12 GB', '2022', 1588010],
+                ['Steep', 'رياضة', '25 GB', '2016', 460920],
+                ['Riders Republic', 'رياضة', '20 GB', '2023', 2290180],
+                ['Tony Hawk\'s Pro Skater 1 + 2', 'رياضة', '25 GB', '2023', 2395210],
+                ['Dota 2', 'أكشن', '60 GB', '2013', 570],
+                ['Team Fortress 2', 'أكشن', '15 GB', '2007', 440],
+                ['Among Us', 'أكشن', '250 MB', '2018', 945360],
+                ['Fall Guys', 'رياضة', '2 GB', '2020', 1097150],
+                ['It Takes Two', 'أكشن', '50 GB', '2021', 1426210],
+                ['A Way Out', 'أكشن', '25 GB', '2018', 1222700],
+                ['Human Fall Flat', 'أكشن', '500 MB', '2016', 477160],
+                ['Overcooked! 2', 'رياضة', '3 GB', '2018', 728880],
+                ['Sid Meier\'s Civilization VI', 'RPG', '12 GB', '2016', 289070],
+                ['Age of Empires IV', 'RPG', '50 GB', '2021', 1466860],
+                ['Age of Empires II: Definitive', 'RPG', '15 GB', '2019', 813780],
+                ['Cities: Skylines', 'عالم مفتوح', '4 GB', '2015', 255710],
+                ['Cities: Skylines II', 'عالم مفتوح', '60 GB', '2023', 949230],
+                ['Total War: WARHAMMER III', 'RPG', '120 GB', '2022', 1142710],
+                ['Total War: ROME II', 'RPG', '35 GB', '2013', 214950],
+                ['Mount & Blade II: Bannerlord', 'RPG', '60 GB', '2022', 261550],
+                ['Crusader Kings III', 'RPG', '8 GB', '2020', 1158310],
+                ['Hearts of Iron IV', 'RPG', '2 GB', '2016', 394360],
+                ['Stellaris', 'RPG', '10 GB', '2016', 281990],
+                ['Frostpunk', 'RPG', '8 GB', '2018', 323190],
+                ['Frostpunk 2', 'RPG', '30 GB', '2024', 1601580],
+                ['RimWorld', 'RPG', '500 MB', '2018', 294100],
+                ['Factorio', 'عالم مفتوح', '3 GB', '2020', 427520],
+                ['Satisfactory', 'عالم مفتوح', '20 GB', '2024', 526870],
+                ['Kenshi', 'RPG', '14 GB', '2018', 233860],
+                ['Disco Elysium', 'RPG', '20 GB', '2019', 632470],
+                ['Dave the Diver', 'RPG', '10 GB', '2023', 1868140],
+                ['DREDGE', 'عالم مفتوح', '2 GB', '2023', 1562430],
+                ['Slay the Spire', 'RPG', '1 GB', '2019', 646570],
+                ['Balatro', 'رياضة', '150 MB', '2024', 2379780],
+                ['Vampire Survivors', 'أكشن', '600 MB', '2022', 1794680],
+                ['Risk of Rain 2', 'أكشن', '4 GB', '2020', 632360],
+                ['Deep Rock Galactic', 'أكشن', '3 GB', '2020', 548430],
+                ['Warhammer 40,000: Space Marine 2', 'أكشن', '75 GB', '2024', 2183900],
+                ['Remnant II', 'أكشن', '80 GB', '2023', 1282100],
+                ['Remnant: From the Ashes', 'أكشن', '40 GB', '2019', 617290],
+                ['Dragon Ball: Sparking! ZERO', 'أكشن', '29 GB', '2024', 1790600],
+                ['DRAGON BALL Z: KAKAROT', 'RPG', '36 GB', '2020', 851850],
+                ['DRAGON BALL FighterZ', 'أكشن', '6 GB', '2018', 678950],
+                ['NARUTO X BORUTO Ultimate Ninja STORM', 'أكشن', '30 GB', '2023', 1020790],
+                ['ONE PIECE ODYSSEY', 'RPG', '35 GB', '2023', 814000],
+                ['Mortal Kombat 11', 'أكشن', '110 GB', '2019', 976310],
+                ['Mortal Kombat X', 'أكشن', '36 GB', '2015', 307780],
+                ['Injustice 2', 'أكشن', '52 GB', '2017', 627270],
+                ['TEKKEN 7', 'أكشن', '60 GB', '2017', 389730],
+                ['Street Fighter V', 'أكشن', '60 GB', '2016', 310950],
+                ['Guilty Gear -Strive-', 'أكشن', '25 GB', '2021', 1384160],
+                ['S.T.A.L.K.E.R. 2: Heart of Chornobyl', 'عالم مفتوح', '160 GB', '2024', 1643320],
+                ['Indiana Jones and the Great Circle', 'أكشن', '120 GB', '2024', 2677660],
+                ['Senua\'s Saga: Hellblade II', 'أكشن', '70 GB', '2024', 2461850],
+                ['Hellblade: Senua\'s Sacrifice', 'أكشن', '30 GB', '2017', 414340],
+                ['A Plague Tale: Innocence', 'أكشن', '50 GB', '2019', 752590],
+                ['A Plague Tale: Requiem', 'أكشن', '55 GB', '2022', 1182900],
+                ['Kena: Bridge of Spirits', 'أكشن', '25 GB', '2022', 1954200],
+                ['Stray', 'عالم مفتوح', '10 GB', '2022', 1332010],
+                ['Mafia: The Old Country', 'عالم مفتوح', '60 GB', '2025', 1941540],
+                ['Manor Lords', 'عالم مفتوح', '16 GB', '2024', 1363080],
+                ['Enshrouded', 'عالم مفتوح', '60 GB', '2024', 1203620],
+                ['V Rising', 'عالم مفتوح', '7 GB', '2024', 1604030],
+                ['Conan Exiles', 'عالم مفتوح', '115 GB', '2018', 440900],
+                ['Scum', 'عالم مفتوح', '70 GB', '2018', 513710],
+                ['Sea of Thieves', 'عالم مفتوح', '100 GB', '2020', 1172620],
+                ['Grounded', 'عالم مفتوح', '8 GB', '2022', 962130],
+                ['Pacific Drive', 'سباقات', '18 GB', '2024', 1458140],
+                ['SnowRunner', 'سباقات', '50 GB', '2021', 1465360],
+                ['MudRunner', 'سباقات', '1.5 GB', '2017', 675010],
+                ['Expeditions: A MudRunner Game', 'سباقات', '20 GB', '2024', 2477340],
+                ['Car Mechanic Simulator 2021', 'سباقات', '35 GB', '2021', 1190000],
+                ['PC Building Simulator', 'رياضة', '30 GB', '2019', 621060],
+                ['House Flipper 2', 'عالم مفتوح', '10 GB', '2023', 1190970],
+                ['PowerWash Simulator', 'عالم مفتوح', '6 GB', '2022', 1290000],
+                ['American Fugitive', 'عالم مفتوح', '2 GB', '2019', 934780],
+                ['Bully: Scholarship Edition', 'عالم مفتوح', '5 GB', '2008', 12200],
+                ['Grand Theft Auto IV', 'عالم مفتوح', '22 GB', '2008', 12210],
+                ['Grand Theft Auto: San Andreas', 'عالم مفتوح', '5 GB', '2004', 12120],
+                ['Grand Theft Auto: Vice City', 'عالم مفتوح', '2 GB', '2002', 12110],
+                ['Grand Theft Auto III', 'عالم مفتوح', '1.5 GB', '2001', 12100],
+                ['Hitman 2: Silent Assassin', 'أكشن', '1 GB', '2002', 6850],
+                ['Crysis Remastered', 'أكشن', '20 GB', '2021', 1715130],
+                ['Crysis 2 Remastered', 'أكشن', '54 GB', '2022', 2096600],
+                ['Crysis 3 Remastered', 'أكشن', '18 GB', '2022', 2096610],
+                ['Spec Ops: The Line', 'أكشن', '10 GB', '2012', 50300],
+                ['Prototype', 'عالم مفتوح', '8 GB', '2009', 10150],
+                ['Prototype 2', 'عالم مفتوح', '10 GB', '2012', 115320],
+                ['Ryse: Son of Rome', 'أكشن', '26 GB', '2014', 302510],
+                ['Sunset Overdrive', 'عالم مفتوح', '30 GB', '2018', 847370],
+                ['Quantum Error', 'رعب', '40 GB', '2023', 1325200],
+                ['Alan Wake', 'رعب', '8 GB', '2012', 108710],
+                ['Bramble: The Mountain King', 'رعب', '8 GB', '2023', 1623940],
+                ['Signalis', 'رعب', '2 GB', '2022', 1262350],
+                ['Tormented Souls', 'رعب', '4 GB', '2021', 1367590],
+                ['Evil West', 'أكشن', '40 GB', '2022', 1065310],
+                ['Shadow Warrior 3', 'أكشن', '31 GB', '2022', 1036890],
+                ['Serious Sam 4', 'أكشن', '40 GB', '2020', 257420],
+                ['Bulletstorm', 'أكشن', '15 GB', '2017', 501590],
+                ['Vanquish', 'أكشن', '20 GB', '2017', 460810],
+                ['Remember Me', 'أكشن', '9 GB', '2013', 228300],
+                ['Mortal Shell', 'RPG', '12 GB', '2021', 1110910],
+                ['The Surge 2', 'RPG', '20 GB', '2019', 644830],
+                ['Steelrising', 'RPG', '67 GB', '2022', 1283400],
+                ['Thymesia', 'RPG', '16 GB', '2022', 1343240],
+                ['GreedFall', 'RPG', '25 GB', '2019', 606880],
+                ['ELEX II', 'RPG', '45 GB', '2022', 900040],
+                ['Kingdom Come: Deliverance', 'RPG', '70 GB', '2018', 379430],
+                ['Kingdom Come: Deliverance II', 'RPG', '100 GB', '2025', 1771300],
+                ['Dragon\'s Dogma: Dark Arisen', 'RPG', '20 GB', '2016', 367500],
+                ['Pillars of Eternity II', 'RPG', '45 GB', '2018', 560130],
+                ['Wasteland 3', 'RPG', '40 GB', '2020', 719040],
+                ['XCOM 2', 'RPG', '45 GB', '2016', 268500],
+                ['Gears 5', 'أكشن', '80 GB', '2019', 1097840],
+                ['Gears Tactics', 'RPG', '45 GB', '2020', 1184050],
+                ['Grand Theft Auto: The Trilogy', 'عالم مفتوح', '45 GB', '2023', 1547000],
+                ['Red Dead Redemption', 'عالم مفتوح', '12 GB', '2024', 2668510],
+                ['Cyberpunk 2077: Phantom Liberty', 'عالم مفتوح', '85 GB', '2023', 2138330],
+                ['Call of Duty: Black Ops 6', 'أكشن', '128 GB', '2024', 2933620],
+                ['Assassin\'s Creed Shadows', 'عالم مفتوح', '115 GB', '2025', 3159330],
+                ['Monster Hunter Wilds', 'RPG', '140 GB', '2025', 2246340],
+                ['Avowed', 'RPG', '75 GB', '2025', 2457220],
+                ['DOOM: The Dark Ages', 'أكشن', '100 GB', '2025', 3017860],
+                ['Sid Meier\'s Civilization VII', 'RPG', '20 GB', '2025', 1295660],
+                ['Final Fantasy VII Rebirth', 'RPG', '155 GB', '2025', 2909400],
+                ['Marvel Rivals', 'أكشن', '70 GB', '2024', 2767030],
+                ['Delta Force', 'أكشن', '60 GB', '2024', 2507950],
+                ['Counter-Strike: Source', 'أكشن', '4 GB', '2004', 240],
+                ['Portal', 'أكشن', '4 GB', '2007', 400],
+                ['Half-Life', 'أكشن', '1 GB', '1998', 70],
+                ['Left 4 Dead', 'رعب', '7.5 GB', '2008', 500],
+                ['Killing Floor 2', 'رعب', '80 GB', '2016', 232090],
+                ['World War Z: Aftermath', 'أكشن', '50 GB', '2021', 699130],
+                ['Zombie Army 4: Dead War', 'رعب', '60 GB', '2021', 694280],
+                ['Sniper Ghost Warrior Contracts 2', 'أكشن', '20 GB', '2021', 1338770],
+                ['Ghost of Tsushima: Director\'s Cut', 'أكشن', '75 GB', '2024', 2215430],
+                ['Sekiro: Shadows Die Twice GOTY', 'أكشن', '25 GB', '2020', 814380],
+                ['BioShock 2 Remastered', 'أكشن', '25 GB', '2016', 409720],
+                ['Borderlands: The Pre-Sequel', 'أكشن', '13 GB', '2014', 261640],
+                ['Tiny Tina\'s Wonderlands', 'أكشن', '75 GB', '2022', 1286680],
+                ['Wolfenstein: Youngblood', 'أكشن', '40 GB', '2019', 1056960],
+                ['Wolfenstein: The Old Blood', 'أكشن', '38 GB', '2015', 350080],
+                ['Rage 2', 'أكشن', '50 GB', '2019', 548570],
+                ['Ghostwire: Tokyo', 'أكشن', '20 GB', '2022', 1475810],
+                ['Hi-Fi RUSH', 'أكشن', '20 GB', '2023', 1817230],
+                ['Evil Within 2', 'رعب', '40 GB', '2017', 601430],
+                ['The Evil Within', 'رعب', '50 GB', '2014', 268050],
+                ['Resident Evil 0', 'رعب', '13 GB', '2016', 339340],
+                ['Resident Evil Revelations', 'رعب', '8 GB', '2013', 222480],
+                ['Resident Evil Revelations 2', 'رعب', '23 GB', '2015', 287290],
+                ['Dead Rising 3', 'رعب', '30 GB', '2014', 265550],
+                ['Dead Rising 4', 'رعب', '50 GB', '2017', 543460],
+                ['Dead Rising Deluxe Remaster', 'رعب', '37 GB', '2024', 2527390],
+                ['State of Decay: YOSE', 'رعب', '5 GB', '2015', 329430],
+                ['Days Gone Remastered', 'عالم مفتوح', '70 GB', '2025', 1259420],
+                ['The Last of Us Part II Remastered', 'أكشن', '150 GB', '2025', 2531310],
+                ['Alan Wake\'s American Nightmare', 'رعب', '8 GB', '2012', 202750],
+                ['Observation', 'رعب', '12 GB', '2020', 906100],
+                ['Medium: Deluxe', 'رعب', '55 GB', '2021', 1293160],
+                ['Scorn', 'رعب', '50 GB', '2022', 698670],
+                ['Agony', 'رعب', '17 GB', '2018', 487720],
+                ['Bendy and the Ink Machine', 'رعب', '2 GB', '2018', 622650],
+                ['Poppy Playtime', 'رعب', '5 GB', '2021', 1721470],
+                ['Five Nights at Freddy\'s: Security Breach', 'رعب', '80 GB', '2021', 747660],
+                ['Choo-Choo Charles', 'رعب', '3 GB', '2022', 1766740],
+                ['Content Warning', 'رعب', '4 GB', '2024', 2881650],
+                ['Escape the Backrooms', 'رعب', '15 GB', '2022', 1943950],
+                ['Devour', 'رعب', '5 GB', '2021', 1274570],
+                ['Pacify', 'رعب', '5 GB', '2019', 967050],
+                ['F1 22', 'سباقات', '80 GB', '2022', 1692250],
+                ['F1 Manager 2024', 'سباقات', '30 GB', '2024', 2591280],
+                ['WRC 10', 'سباقات', '47 GB', '2021', 1462810],
+                ['Project CARS 2', 'سباقات', '50 GB', '2017', 378860],
+                ['Project CARS 3', 'سباقات', '50 GB', '2020', 958400],
+                ['Grid Legends', 'سباقات', '50 GB', '2022', 1307710],
+                ['MotoGP 24', 'سباقات', '25 GB', '2024', 2581700],
+                ['RIDE 5', 'سباقات', '50 GB', '2023', 1650010],
+                ['Test Drive Unlimited Solar Crown', 'سباقات', '50 GB', '2024', 1249970],
+                ['Wreckfest', 'سباقات', '32 GB', '2018', 228380],
+                ['Trackmania', 'سباقات', '2 GB', '2023', 2225070],
+                ['Hot Wheels Unleashed', 'سباقات', '22 GB', '2021', 1271700],
+                ['LEGO 2K Drive', 'سباقات', '12 GB', '2023', 1451810],
+                ['NBA 2K23', 'رياضة', '110 GB', '2022', 1919590],
+                ['UFC Undisputed PC', 'رياضة', '40 GB', '2024', 1942660],
+                ['FIFA 23', 'رياضة', '100 GB', '2022', 1811260],
+                ['EA SPORTS FC 26', 'رياضة', '55 GB', '2025', 2669320],
+                ['Football Manager 2022', 'رياضة', '7 GB', '2021', 1569040],
+                ['Session: Skate Sim', 'رياضة', '15 GB', '2022', 861650],
+                ['Skater XL', 'رياضة', '5 GB', '2020', 962730],
+                ['Descenders', 'رياضة', '9 GB', '2019', 681280],
+                ['Lonely Mountains: Downhill', 'رياضة', '2 GB', '2019', 711540],
+                ['Golf With Your Friends', 'رياضة', '4 GB', '2020', 431240],
+                ['Captain Tsubasa: Rise of New Champions', 'رياضة', '37 GB', '2020', 1163550],
+                ['Sifu: Arenas', 'أكشن', '22 GB', '2023', 2138710],
+                ['Sleeping Dogs: Definitive', 'عالم مفتوح', '20 GB', '2014', 307690],
+                ['Mad Max: Wasteland', 'عالم مفتوح', '32 GB', '2015', 234140],
+                ['Just Cause 2', 'عالم مفتوح', '10 GB', '2010', 8190],
+                ['Sunset Overdrive: Chaos', 'عالم مفتوح', '30 GB', '2018', 847370],
+                ['Mirror\'s Edge Catalyst', 'أكشن', '25 GB', '2016', 1233570],
+                ['Mirror\'s Edge', 'أكشن', '8 GB', '2009', 17410],
+                ['Titanfall', 'أكشن', '50 GB', '2014', 1237970],
+                ['Star Wars: Squadrons', 'أكشن', '40 GB', '2020', 1222730],
+                ['LEGO Star Wars: The Skywalker Saga', 'أكشن', '40 GB', '2022', 920210],
+                ['LEGO Marvel Super Heroes', 'عالم مفتوح', '7 GB', '2013', 249130],
+                ['LEGO Batman 3: Beyond Gotham', 'أكشن', '10 GB', '2014', 313690],
+                ['The Witcher 2: Assassins of Kings', 'RPG', '25 GB', '2011', 20920],
+                ['The Witcher: Enhanced Edition', 'RPG', '16 GB', '2008', 20900],
+                ['Elder Scrolls IV: Oblivion', 'RPG', '5 GB', '2006', 22330],
+                ['Elder Scrolls III: Morrowind', 'RPG', '1 GB', '2002', 22320],
+                ['Fallout 3', 'RPG', '9 GB', '2008', 22370],
+                ['Star Wars: Knights of the Old Republic', 'RPG', '4 GB', '2003', 32370],
+                ['Pathfinder: Wrath of the Righteous', 'RPG', '50 GB', '2021', 1184370],
+                ['Solasta: Crown of the Magister', 'RPG', '25 GB', '2021', 1096530],
+                ['Octopath Traveler II', 'RPG', '10 GB', '2023', 1971650],
+                ['Persona 4 Golden', 'RPG', '14 GB', '2020', 1113000],
+                ['Tales of Arise', 'RPG', '45 GB', '2021', 740130],
+                ['Scarlet Nexus', 'RPG', '50 GB', '2021', 775500],
+                ['Code Vein', 'RPG', '35 GB', '2019', 678960],
+                ['Ni no Kuni II', 'RPG', '40 GB', '2018', 589360],
+                ['Kingdom Hearts III', 'RPG', '75 GB', '2024', 2552450],
+                ['Grandblue Fantasy: Relink', 'RPG', '90 GB', '2024', 881020]
+            ];
+
+            const seenTitles = new Set(featured.map(g => g.title.toLowerCase()));
+            const allGames = [...featured];
+            for (const [title, category, size, year, appId] of moreGames) {
+                const key = title.toLowerCase();
+                if (seenTitles.has(key)) continue;
+                seenTitles.add(key);
+                allGames.push({ title, category, size, year, appId });
+            }
+
+            return allGames.map((base, i) => {
+                const title = base.title;
+                const category = base.category;
+                const appId = base.appId;
+                return {
+                    id: i + 1,
+                    slug: `${slugify(title)}-${i + 1}`,
+                    title,
+                    category,
+                    size: base.size,
+                    year: base.year,
+                    version: `v1.${i % 9}.${(i * 3) % 10}`,
+                    appId,
+                    cover: `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`,
+                    fallbackCover: `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`,
+                    description: `نسخة PC كاملة ومفحوصة من لعبة ${title} متاحة مجاناً بروابط متعددة.`,
+                    story: `تدور قصة ${title} في عالم غني بالتحديات والمهام، حيث يخوض اللاعب رحلة مصيرية لكشف الأسرار ومواجهة أخطار متصاعدة ضمن أحداث مشوقة.`,
+                    notes: `• يُنصح بتشغيل اللعبة كمسؤول (Run as Administrator).\n• أضف مجلد اللعبة إلى استثناءات الحماية قبل فك الضغط.\n• كلمة سر فك الضغط: chimpergeven.com`,
+                    checkedDate: TODAY_DATE,
+                    healthScore: 92 + (i % 8),
+                    password: 'chimpergeven.com',
+                    mirrors: {
+                        mediafire: `https://www.mediafire.com/?s=${encodeURIComponent(title)}`,
+                        gofile: `https://gofile.io/?q=${encodeURIComponent(title)}`,
+                        pixeldrain: `https://pixeldrain.com/?q=${encodeURIComponent(title)}`
+                    },
+                    ...(() => {
+                        const y = Number(base.year) || 2020;
+                        const gb = parseGameSizeGB(base.size);
+                        if (y <= 2012 || gb <= 6) {
+                            return {
+                                minSpecs: { os: 'Windows 7 / 10 64-bit', cpu: 'Intel Core i3-2100 / AMD FX-4300', ram: '4 GB RAM', gpu: 'GTX 650 / Radeon HD 7750 (1GB)', storage: `${base.size} HDD` },
+                                recSpecs: { os: 'Windows 10 64-bit', cpu: 'Intel Core i5-4590 / Ryzen 3 1200', ram: '8 GB RAM', gpu: 'GTX 960 / RX 470 (4GB)', storage: `${base.size} SSD` }
+                            };
+                        }
+                        if (y <= 2018 || gb <= 25) {
+                            return {
+                                minSpecs: { os: 'Windows 10 64-bit', cpu: 'Intel Core i5-4460 / Ryzen 3 1300X', ram: '8 GB RAM', gpu: 'GTX 960 / RX 470 (4GB)', storage: `${base.size} HDD` },
+                                recSpecs: { os: 'Windows 10 64-bit', cpu: 'Intel Core i5-8400 / Ryzen 5 2600', ram: '16 GB RAM', gpu: 'GTX 1060 6GB / RX 580 8GB', storage: `${base.size} SSD` }
+                            };
+                        }
+                        if (y <= 2022 || gb <= 65) {
+                            return {
+                                minSpecs: { os: 'Windows 10 64-bit', cpu: 'Intel Core i5-8400 / Ryzen 5 2600', ram: '8 GB RAM', gpu: 'GTX 1060 6GB / RX 580 8GB', storage: `${base.size} SSD` },
+                                recSpecs: { os: 'Windows 10 / 11 64-bit', cpu: 'Intel Core i7-10700K / Ryzen 5 5600X', ram: '16 GB RAM', gpu: 'RTX 2060 Super / RX 6600 XT', storage: `${base.size} SSD` }
+                            };
+                        }
+                        if (gb >= 120 || y >= 2025) {
+                            return {
+                                minSpecs: { os: 'Windows 10 / 11 64-bit', cpu: 'Intel Core i5-11600K / Ryzen 5 5600', ram: '16 GB RAM', gpu: 'RTX 2070 Super / RX 6700 XT (8GB)', storage: `${base.size} NVMe SSD` },
+                                recSpecs: { os: 'Windows 11 64-bit', cpu: 'Intel Core i7-13700K / Ryzen 7 7800X3D', ram: '32 GB RAM', gpu: 'RTX 4070 Ti / RX 7900 XT', storage: `${base.size} NVMe SSD` }
+                            };
+                        }
+                        return {
+                            minSpecs: { os: 'Windows 10 / 11 64-bit', cpu: 'Intel Core i5-10400 / Ryzen 5 3600', ram: '16 GB RAM', gpu: 'RTX 2060 / RX 5700 (6-8GB)', storage: `${base.size} SSD` },
+                            recSpecs: { os: 'Windows 11 64-bit', cpu: 'Intel Core i7-12700K / Ryzen 7 5800X', ram: '16 GB RAM', gpu: 'RTX 3070 / RX 6800', storage: `${base.size} NVMe SSD` }
+                        };
+                    })()
+                };
+            });
+        }
+
+        function buildGameScreenshots(game) {
+            const id = game.appId;
+            if (!id) {
+                return [game.cover, game.fallbackCover || game.cover].filter(Boolean);
+            }
+            const base = `https://cdn.akamai.steamstatic.com/steam/apps/${id}`;
+            const alt = `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${id}`;
+            return [
+                `${base}/library_hero.jpg`,
+                `${base}/header.jpg`,
+                `${base}/capsule_616x353.jpg`,
+                `${base}/page_bg_generated_v6b.jpg`,
+                `${base}/page_bg_generated.jpg`,
+                `${alt}/library_hero.jpg`,
+                `${alt}/header.jpg`,
+                `${base}/capsule_467x181.jpg`
+            ];
+        }
+
+        const screenshotsCache = new Map();
+
+        async function loadRealGameplayScreenshots(game) {
+            const grid = document.getElementById('modalScreenshotsGrid');
+            const badge = document.getElementById('modalScreenshotsBadge');
+            if (!grid || !game || !game.appId) return;
+
+            const safeTitleAttr = game.title.replace(/'/g, '');
+            const renderShots = (urls, isReal = false) => {
+                const targetGrid = document.getElementById('modalScreenshotsGrid');
+                const targetBadge = document.getElementById('modalScreenshotsBadge');
+                if (!targetGrid) return;
+                const finalUrls = urls.slice(0, 8);
+                targetGrid.innerHTML = finalUrls.map((url, idx) => `
+                    <button type="button" onclick="openLightbox('${url}', '${safeTitleAttr} - لقطة ${idx + 1} من داخل اللعب')"
+                        class="group relative aspect-video rounded-xl overflow-hidden border border-cg-border bg-black hover:border-cg-mfCyan transition">
+                        <img src="${url}" alt="${safeTitleAttr} gameplay ${idx + 1}" loading="lazy"
+                            onerror="this.src='${game.fallbackCover || game.cover}'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md border border-white/10">
+                            <i class="fa-solid fa-magnifying-glass-plus ml-1 text-cg-mfCyan"></i>${idx + 1}/${finalUrls.length}
+                        </span>
+                    </button>
+                `).join('');
+                if (targetBadge) {
+                    targetBadge.textContent = isReal ? 'لقطات حقيقية من داخل اللعب ✓' : 'اضغط على أي صورة للتكبير';
+                }
+            };
+
+            if (screenshotsCache.has(game.appId)) {
+                renderShots(screenshotsCache.get(game.appId), true);
+                return;
+            }
+
+            try {
+                if (badge) badge.textContent = 'جاري جلب لقطات اللعب الحقيقية...';
+                const steamUrl = `https://store.steampowered.com/api/appdetails?appids=${game.appId}&filters=screenshots`;
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(steamUrl)}`;
+                const res = await fetch(proxyUrl);
+                if (!res.ok) throw new Error('Network error');
+                const data = await res.json();
+                const list = data?.[game.appId]?.data?.screenshots;
+                if (Array.isArray(list) && list.length > 0) {
+                    const realUrls = list.map(s => s.path_full || s.path_thumbnail).filter(Boolean).slice(0, 8);
+                    screenshotsCache.set(game.appId, realUrls);
+                    renderShots(realUrls, true);
+                    return;
+                }
+            } catch (e) {
+                // Keep fallback images if proxy/API is unreachable
+            }
+            if (badge) badge.textContent = 'اضغط على أي صورة للتكبير';
+        }
+
+        function openLightbox(url, caption = '') {
+            const modal = document.getElementById('lightboxModal');
+            const img = document.getElementById('lightboxImg');
+            const cap = document.getElementById('lightboxCaption');
+            if (!modal || !img) return;
+            img.src = url;
+            if (cap) cap.textContent = caption;
+            modal.classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightboxModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openGameModal(gameId) {
+            const game = gamesList.find(g => g.id === Number(gameId));
+            if (!game) return;
+
+            addToRecentlyViewed(game.id);
+
+            const modal = document.getElementById('gameDetailsModal');
+            const headerTitle = document.getElementById('modalGameHeaderTitle');
+            const body = document.getElementById('gameDetailsModalBody');
+            if (!modal || !body) return;
+
+            if (headerTitle) headerTitle.textContent = game.title;
+
+            const minSpecs = game.minSpecs || { os: 'Windows 10 64-bit', cpu: 'Intel Core i5-8400', ram: '8 GB', gpu: 'GTX 1060 6GB', storage: game.size };
+            const recSpecs = game.recSpecs || { os: 'Windows 11 64-bit', cpu: 'Intel Core i7-12700K', ram: '16 GB', gpu: 'RTX 3070 8GB', storage: game.size };
+            const healthScore = game.healthScore || 95;
+            const password = game.password || 'chimpergeven.com';
+            const notesHtml = String(game.notes || '• يُنصح بتشغيل اللعبة كمسؤول (Run as Administrator).\n• أضف مجلد اللعبة إلى استثناءات الحماية قبل فك الضغط.')
+                .replace(/\n/g, '<br>');
+            const screenshots = buildGameScreenshots(game);
+            const safeTitleAttr = game.title.replace(/'/g, '');
+            const screenshotsHtml = screenshots.map((url, idx) => `
+                <button type="button" onclick="openLightbox('${url}', '${safeTitleAttr} - لقطة ${idx + 1}')"
+                    class="group relative aspect-video rounded-xl overflow-hidden border border-cg-border bg-black hover:border-cg-mfCyan transition">
+                    <img src="${url}" alt="${safeTitleAttr} screenshot ${idx + 1}" loading="lazy"
+                        onerror="this.src='${game.fallbackCover || game.cover}'"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <span class="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md border border-white/10">
+                        <i class="fa-solid fa-magnifying-glass-plus ml-1 text-cg-mfCyan"></i>${idx + 1}/8
+                    </span>
+                </button>
+            `).join('');
+
+            body.innerHTML = `
+                <div class="space-y-6 text-right">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                        <div class="md:col-span-4 space-y-3">
+                            <img src="${game.cover}" alt="${game.title}"
+                                onerror="handleImageError(this, '${game.title.replace(/'/g, '')}', '${game.category}', '${game.fallbackCover || ''}')"
+                                class="w-full aspect-[3/4] object-cover rounded-2xl border border-cg-border bg-black shadow-xl">
+                            <div class="bg-cg-card border border-cg-border rounded-2xl p-3.5 space-y-2 text-xs">
+                                <div class="flex items-center justify-between"><span class="text-cg-muted">النوع:</span><strong class="text-white">${game.category}</strong></div>
+                                <div class="flex items-center justify-between"><span class="text-cg-muted">الحجم:</span><strong class="text-amber-300">${game.size}</strong></div>
+                                <div class="flex items-center justify-between"><span class="text-cg-muted">الإصدار:</span><strong class="text-gray-200">${game.version || 'v1.0'}</strong></div>
+                                <div class="flex items-center justify-between"><span class="text-cg-muted">السنة:</span><strong class="text-gray-200">${game.year}</strong></div>
+                                <div class="flex items-center justify-between"><span class="text-cg-muted">صحة الروابط:</span><strong class="text-emerald-400">${healthScore}%</strong></div>
+                                <div class="flex items-center justify-between"><span class="text-cg-muted">آخر فحص:</span><strong class="text-gray-300">${game.checkedDate || TODAY_DATE}</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-8 space-y-5">
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-black text-white">${game.title}</h2>
+                                <p class="text-sm text-gray-300 mt-2 leading-relaxed">${game.description || ''}</p>
+                            </div>
+
+                            <div class="bg-cg-card/80 border border-cg-border rounded-2xl p-4 space-y-2">
+                                <h3 class="text-sm font-black text-amber-400 flex items-center gap-2"><i class="fa-solid fa-book-open"></i> قصة اللعبة</h3>
+                                <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${game.story || game.description}</p>
+                            </div>
+
+                            <div class="bg-cg-card/80 border border-cg-border rounded-2xl p-4 space-y-3">
+                                <h3 class="text-sm font-black text-cg-mfCyan flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-down"></i> روابط التحميل المباشرة</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <a href="${game.mirrors?.mediafire || '#'}" target="_blank" rel="noopener noreferrer" class="btn-mediafire text-white py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-cloud-arrow-down"></i> MediaFire
+                                    </a>
+                                    <a href="${game.mirrors?.gofile || '#'}" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-600 text-black py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition">
+                                        <i class="fa-solid fa-bolt"></i> Gofile
+                                    </a>
+                                    <a href="${game.mirrors?.pixeldrain || '#'}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition">
+                                        <i class="fa-solid fa-download"></i> Pixeldrain
+                                    </a>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-cg-surface border border-cg-border rounded-xl px-3 py-2 text-xs">
+                                    <span class="text-cg-muted">كلمة سر فك الضغط: <strong class="text-white select-all">${password}</strong></span>
+                                    <button type="button" onclick="copyPassword('${password}')" class="bg-cg-card hover:bg-cg-red border border-cg-border hover:border-cg-red text-white px-3 py-1 rounded-lg font-bold transition">
+                                        <i class="fa-regular fa-copy ml-1"></i> نسخ
+                                    </button>
+                                </div>
+                                <button type="button" onclick="openReportModal(${game.id})" class="text-[11px] text-amber-400 hover:underline font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> الإبلاغ عن رابط لا يعمل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-cg-card/80 border border-cg-border rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-black text-white flex items-center gap-2"><i class="fa-solid fa-images text-cg-red"></i> لقطات من داخل اللعبة (8 صور)</h3>
+                            <span id="modalScreenshotsBadge" class="text-[11px] text-cg-muted">اضغط على أي صورة للتكبير</span>
+                        </div>
+                        <div id="modalScreenshotsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${screenshotsHtml}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-cg-card border border-cg-border rounded-2xl p-4 space-y-2 text-xs">
+                            <h3 class="text-sm font-black text-white flex items-center gap-2"><i class="fa-solid fa-microchip text-sky-400"></i> متطلبات التشغيل (الحد الأدنى)</h3>
+                            <div class="text-gray-300 space-y-1">
+                                <div><span class="text-cg-muted">النظام:</span> ${minSpecs.os || 'Windows 10 64-bit'}</div>
+                                <div><span class="text-cg-muted">المعالج:</span> ${minSpecs.cpu}</div>
+                                <div><span class="text-cg-muted">الرام:</span> ${minSpecs.ram}</div>
+                                <div><span class="text-cg-muted">كرت الشاشة:</span> ${minSpecs.gpu}</div>
+                                <div><span class="text-cg-muted">المساحة:</span> ${minSpecs.storage || game.size}</div>
+                            </div>
+                        </div>
+                        <div class="bg-cg-card border border-cg-border rounded-2xl p-4 space-y-2 text-xs">
+                            <h3 class="text-sm font-black text-white flex items-center gap-2"><i class="fa-solid fa-gauge-high text-emerald-400"></i> متطلبات التشغيل (الموصى بها / الأقصى)</h3>
+                            <div class="text-gray-300 space-y-1">
+                                <div><span class="text-cg-muted">النظام:</span> ${recSpecs.os || 'Windows 11 64-bit'}</div>
+                                <div><span class="text-cg-muted">المعالج:</span> ${recSpecs.cpu}</div>
+                                <div><span class="text-cg-muted">الرام:</span> ${recSpecs.ram}</div>
+                                <div><span class="text-cg-muted">كرت الشاشة:</span> ${recSpecs.gpu}</div>
+                                <div><span class="text-cg-muted">المساحة:</span> ${recSpecs.storage || game.size}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-cg-card border border-amber-500/30 rounded-2xl p-4 space-y-2">
+                        <h3 class="text-sm font-black text-amber-400 flex items-center gap-2"><i class="fa-solid fa-note-sticky"></i> ملاحظات مهمة قبل التشغيل</h3>
+                        <p class="text-xs text-gray-300 leading-relaxed">${notesHtml}</p>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            loadRealGameplayScreenshots(game);
+        }
+
+        function closeGameModal() {
+            const modal = document.getElementById('gameDetailsModal');
+            if (modal) modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function handleImageError(img, title, category, fallbackUrl) {
+            if (!img) return;
+            const step = Number(img.dataset.fallbackStep || '0');
+            if (step === 0 && fallbackUrl) {
+                img.dataset.fallbackStep = '1';
+                img.src = fallbackUrl;
+                return;
+            }
+            if (step === 1 && fallbackUrl && fallbackUrl.includes('/header.jpg')) {
+                img.dataset.fallbackStep = '2';
+                img.src = fallbackUrl.replace('/header.jpg', '/capsule_616x353.jpg');
+                return;
+            }
+            if (step <= 2 && img.src.includes('cdn.akamai.steamstatic.com/steam/apps/')) {
+                img.dataset.fallbackStep = '3';
+                img.src = img.src.replace(
+                    'cdn.akamai.steamstatic.com/steam/apps/',
+                    'shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/'
+                );
+                return;
+            }
+            img.onerror = null;
+            img.src = createFallbackPosterDataURI(title, category);
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            if (toastIcon) {
+                toastIcon.className = isError ? 'fa-solid fa-circle-xmark text-red-400' : 'fa-solid fa-circle-check text-emerald-400';
+            }
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function updateBadges() {
+            const favCount = document.getElementById('favCount');
+            if (favCount) favCount.textContent = favorites.length;
+
+            const statTotal = document.getElementById('statTotalGames');
+            if (statTotal) statTotal.textContent = gamesList.length;
+
+            const badge = document.getElementById('reportsBadgeHeader');
+            const adminRepCount = document.getElementById('adminReportsCount');
+            if (badge) {
+                badge.textContent = reports.length;
+                badge.classList.toggle('hidden', reports.length === 0);
+            }
+            if (adminRepCount) adminRepCount.textContent = reports.length;
+        }
+
+        function parseGameSizeGB(sizeStr) {
+            const match = String(sizeStr || '').match(/([\d.]+)\s*(MB|GB)/i);
+            if (!match) return 50;
+            const val = parseFloat(match[1]);
+            return match[2].toUpperCase() === 'MB' ? val / 1024 : val;
+        }
+
+        function addToRecentlyViewed(gameId) {
+            const numId = Number(gameId);
+            recentlyViewed = [numId, ...recentlyViewed.filter(id => id !== numId)].slice(0, 12);
+            localStorage.setItem(STORAGE_KEYS.RECENT, JSON.stringify(recentlyViewed));
+            renderRecentlyViewed();
+        }
+
+        function clearRecentlyViewed() {
+            recentlyViewed = [];
+            localStorage.setItem(STORAGE_KEYS.RECENT, JSON.stringify(recentlyViewed));
+            renderRecentlyViewed();
+        }
+
+        function renderRecentlyViewed() {
+            const section = document.getElementById('recentlyViewedSection');
+            const bar = document.getElementById('recentlyViewedBar');
+            if (!section || !bar) return;
+            const items = recentlyViewed.map(id => gamesList.find(g => g.id === id)).filter(Boolean);
+            if (!items.length) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            bar.innerHTML = items.map(g => `
+                <button type="button" onclick="openGameModal(${g.id})" class="shrink-0 w-32 bg-cg-card border border-cg-border hover:border-amber-400 rounded-xl overflow-hidden text-right transition group">
+                    <img src="${g.cover}" alt="${g.title}" loading="lazy" onerror="handleImageError(this, '${g.title.replace(/'/g, '')}', '${g.category}', '${g.fallbackCover || ''}')" class="w-full h-24 object-cover group-hover:scale-105 transition">
+                    <div class="p-2">
+                        <div class="text-[11px] font-bold text-white truncate">${g.title}</div>
+                        <div class="text-[10px] text-amber-300">${g.size}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectSizeFilter(size) {
+            currentSizeFilter = size || 'all';
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                const isActive = btn.dataset.size === currentSizeFilter;
+                btn.classList.toggle('bg-cg-mfBlue', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('bg-cg-card', !isActive);
+                btn.classList.toggle('text-gray-300', !isActive);
+                btn.classList.toggle('border', !isActive);
+                btn.classList.toggle('border-cg-border', !isActive);
+            });
+            visibleGamesLimit = 60;
+            applyFiltersAndRender();
+        }
+
+        function resetFilters() {
+            currentCategory = 'all';
+            currentSizeFilter = 'all';
+            showOnlyFavorites = false;
+            visibleGamesLimit = 60;
+            const sortSelect = document.getElementById('sortSelect');
+            if (sortSelect) sortSelect.value = 'default';
+            clearSearch();
+            selectSizeFilter('all');
+            selectCategory('all');
+        }
+
+        function openRandomGame() {
+            if (!gamesList.length) return;
+            const randomIndex = Math.floor(Math.random() * gamesList.length);
+            const randomGame = gamesList[randomIndex];
+            if (randomGame) openGameModal(randomGame.id);
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat || 'all';
+            showOnlyFavorites = false;
+            visibleGamesLimit = 60;
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const isActive = btn.dataset.cat === currentCategory;
+                btn.classList.toggle('bg-cg-red', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('shadow-lg', isActive);
+                btn.classList.toggle('shadow-red-600/25', isActive);
+                btn.classList.toggle('bg-cg-card', !isActive);
+                btn.classList.toggle('text-gray-300', !isActive);
+                btn.classList.toggle('border', !isActive);
+                btn.classList.toggle('border-cg-border', !isActive);
+            });
+
+            const label = document.getElementById('activeViewLabel');
+            if (label) {
+                label.textContent = currentCategory === 'all' ? 'عرض: الكل' : `عرض: ${currentCategory}`;
+            }
+            applyFiltersAndRender();
+        }
+
+        function toggleFavorite(gameId, event) {
+            if (event) event.stopPropagation();
+            const numId = Number(gameId);
+            const idx = favorites.indexOf(numId);
+            if (idx >= 0) {
+                favorites.splice(idx, 1);
+                showToast('تمت إزالة اللعبة من المفضلة');
+            } else {
+                favorites.push(numId);
+                showToast('تمت إضافة اللعبة إلى المفضلة');
+            }
+            localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(favorites));
+            updateBadges();
+            applyFiltersAndRender();
+        }
+
+        function toggleFavoritesView() {
+            showOnlyFavorites = !showOnlyFavorites;
+            const label = document.getElementById('activeViewLabel');
+            if (label) {
+                label.textContent = showOnlyFavorites ? 'عرض: المفضلة' : (currentCategory === 'all' ? 'عرض: الكل' : `عرض: ${currentCategory}`);
+            }
+            visibleGamesLimit = 60;
+            applyFiltersAndRender();
+        }
+
+        function loadMoreGames() {
+            visibleGamesLimit += 60;
+            applyFiltersAndRender();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            if (input) input.value = '';
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            const box = document.getElementById('searchSuggestions');
+            if (box) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+            }
+            applyFiltersAndRender();
+        }
+
+        function copyPassword(text) {
+            const value = String(text || 'chimpergeven.com');
+            const temp = document.createElement('textarea');
+            temp.value = value;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'absolute';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`تم نسخ كلمة السر: ${value}`);
+            } catch {
+                showToast('تعذّر النسخ، انسخها يدوياً', true);
+            }
+            document.body.removeChild(temp);
+        }
+
+        function handleSearchInput() {
+            const input = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const box = document.getElementById('searchSuggestions');
+            const query = (input?.value || '').trim().toLowerCase();
+
+            if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
+            applyFiltersAndRender();
+
+            if (!box) return;
+            if (!query) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const matches = gamesList.filter(g => g.title.toLowerCase().includes(query)).slice(0, 20);
+            if (!matches.length) {
+                box.innerHTML = `<div class="p-4 text-center text-xs text-cg-muted">لا توجد ألعاب مطابقة لـ "${query}"</div>`;
+            } else {
+                box.innerHTML = matches.map(g => `
+                    <button type="button" onclick="document.getElementById('searchSuggestions').classList.add('hidden'); openGameModal(${g.id});" class="w-full flex items-center gap-3 p-2.5 hover:bg-cg-surface transition text-right">
+                        <img src="${g.cover}" alt="${g.title}" onerror="handleImageError(this, '${g.title.replace(/'/g, '')}', '${g.category}', '${g.fallbackCover || ''}')" class="w-10 h-14 object-cover rounded-lg bg-black shrink-0">
+                        <div class="min-w-0 flex-1 text-right">
+                            <div class="text-sm font-bold text-white truncate">${g.title}</div>
+                            <div class="text-[11px] text-cg-muted">${g.category} • ${g.size} • ${g.year}</div>
+                        </div>
+                    </button>
+                `).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function getFilteredGames() {
+            const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const sortMode = document.getElementById('sortSelect')?.value || 'default';
+
+            const filtered = gamesList.filter(game => {
+                if (showOnlyFavorites && !favorites.includes(game.id)) return false;
+                if (currentCategory !== 'all' && game.category !== currentCategory) return false;
+                if (currentSizeFilter !== 'all') {
+                    const gb = parseGameSizeGB(game.size);
+                    if (currentSizeFilter === 'light' && gb >= 15) return false;
+                    if (currentSizeFilter === 'medium' && (gb < 15 || gb > 50)) return false;
+                    if (currentSizeFilter === 'heavy' && gb <= 50) return false;
+                }
+                if (query && !game.title.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            if (sortMode === 'newest') {
+                filtered.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+            } else if (sortMode === 'size-asc') {
+                filtered.sort((a, b) => parseGameSizeGB(a.size) - parseGameSizeGB(b.size));
+            } else if (sortMode === 'size-desc') {
+                filtered.sort((a, b) => parseGameSizeGB(b.size) - parseGameSizeGB(a.size));
+            } else if (sortMode === 'health') {
+                filtered.sort((a, b) => (b.healthScore || 95) - (a.healthScore || 95));
+            } else if (sortMode === 'title') {
+                filtered.sort((a, b) => a.title.localeCompare(b.title));
+            }
+
+            return filtered;
+        }
+
+        function applyFiltersAndRender() {
+            renderGames(getFilteredGames());
+        }
+
+        function renderLatestUpdates() {
+            const bar = document.getElementById('latestUpdatesBar');
+            if (!bar || !gamesList.length) return;
+            const latest = gamesList.slice(0, 14);
+            bar.innerHTML = latest.map(game => `
+                <button type="button" onclick="openGameModal(${game.id})"
+                    class="shrink-0 w-36 sm:w-40 bg-cg-card border border-cg-border hover:border-cg-red rounded-2xl overflow-hidden text-right transition group">
+                    <div class="relative aspect-[3/4] bg-black overflow-hidden">
+                        <img src="${game.cover}" alt="${game.title}" loading="lazy"
+                            onerror="handleImageError(this, '${game.title.replace(/'/g, '')}', '${game.category}', '${game.fallbackCover || ''}')"
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-2 right-2 bg-cg-red text-white text-[10px] font-black px-2 py-0.5 rounded-md">جديد</span>
+                    </div>
+                    <div class="p-2.5">
+                        <div class="text-xs font-extrabold text-white truncate">${game.title}</div>
+                        <div class="text-[10px] text-cg-muted mt-0.5">${game.size} • ${game.year}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function renderGames(list) {
+            const grid = document.getElementById('gamesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countEl = document.getElementById('resultsCount');
+            if (!grid) return;
+
+            if (countEl) countEl.textContent = `${list.length} لعبة`;
+
+            if (!list.length) {
+                grid.innerHTML = '';
+                const existingBtn = document.getElementById('loadMoreContainer');
+                if (existingBtn) existingBtn.remove();
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+            if (emptyState) emptyState.classList.add('hidden');
+
+            const sliced = list.slice(0, visibleGamesLimit);
+            grid.innerHTML = sliced.map(game => {
+                const isFav = favorites.includes(game.id);
+                const health = game.healthScore || 95;
+                return `
+                    <div class="game-card bg-cg-card border border-cg-border rounded-2xl overflow-hidden flex flex-col justify-between group">
+                        <div onclick="openGameModal(${game.id})" class="relative aspect-[3/4] bg-black overflow-hidden block cursor-pointer">
+                            <img src="${game.cover}" alt="${game.title}" loading="lazy"
+                                onerror="handleImageError(this, '${game.title.replace(/'/g, '')}', '${game.category}', '${game.fallbackCover || ''}')"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30"></div>
+                            <span class="absolute top-2 right-2 bg-black/80 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-md border border-white/10">${game.size}</span>
+                            <span class="absolute top-10 right-2 bg-emerald-500/90 text-black text-[10px] font-black px-2 py-0.5 rounded-md">${game.category}</span>
+                            <button type="button" onclick="toggleFavorite(${game.id}, event)" class="absolute top-2 left-2 w-8 h-8 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-cg-red transition">
+                                <i class="${isFav ? 'fa-solid text-cg-red' : 'fa-regular'} fa-heart text-xs"></i>
+                            </button>
+                            <div class="absolute bottom-2 right-2 left-2 flex items-center justify-between text-[10px] font-bold">
+                                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded">صحة الروابط ${health}%</span>
+                                <span class="text-gray-300">${game.year}</span>
+                            </div>
+                        </div>
+                        <div class="p-3 space-y-2.5 text-right">
+                            <button type="button" onclick="openGameModal(${game.id})" class="w-full text-right block font-extrabold text-xs sm:text-sm text-white truncate hover:text-cg-mfCyan transition">${game.title}</button>
+                            <a href="${game.mirrors?.mediafire || '#'}" target="_blank" rel="noopener noreferrer" class="btn-mediafire w-full text-white py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cloud-arrow-down"></i> تحميل MediaFire
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            let loadMoreContainer = document.getElementById('loadMoreContainer');
+            if (list.length > visibleGamesLimit) {
+                if (!loadMoreContainer) {
+                    loadMoreContainer = document.createElement('div');
+                    loadMoreContainer.id = 'loadMoreContainer';
+                    loadMoreContainer.className = 'text-center pt-6';
+                    grid.parentElement.appendChild(loadMoreContainer);
+                }
+                const remaining = list.length - visibleGamesLimit;
+                loadMoreContainer.innerHTML = `
+                    <button type="button" onclick="loadMoreGames()" class="bg-cg-surface hover:bg-cg-red border border-cg-border hover:border-cg-red text-white px-8 py-3 rounded-2xl text-sm font-black transition shadow-lg">
+                        <i class="fa-solid fa-angles-down ml-2"></i> عرض المزيد من الألعاب (متبقي ${remaining})
+                    </button>
+                `;
+            } else if (loadMoreContainer) {
+                loadMoreContainer.remove();
+            }
+        }
+        function renderHeroCarousel() {
+            const container = document.getElementById('heroContainer');
+            const topList = document.getElementById('heroTopList');
+            if (!container || !gamesList.length) return;
+            const slides = gamesList.slice(0, 24);
+            const activeIdx = heroIndex % slides.length;
+            const game = slides[activeIdx];
+            const healthScore = game.healthScore || 95;
+
+            if (topList) {
+                topList.innerHTML = slides.map((item, idx) => `
+                    <button type="button" onclick="goToHeroSlide(${idx})"
+                        class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${idx === activeIdx ? 'bg-cg-red text-white border-cg-red shadow-lg shadow-red-600/25' : 'bg-cg-surface/90 text-gray-300 border-cg-border hover:text-white'}">
+                        <span>${idx + 1}.</span>
+                        <span class="max-w-[150px] truncate">${item.title}</span>
+                    </button>
+                `).join('');
+            }
+
+            container.onmouseenter = () => { isHeroPaused = true; };
+            container.onmouseleave = () => { isHeroPaused = false; };
+
+            container.innerHTML = `
+                <div class="lg:col-span-7 p-6 sm:p-10 space-y-5 text-right">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span class="bg-cg-red text-white px-3 py-1 rounded-full">مميزة اليوم • ${activeIdx + 1}/${slides.length}</span>
+                        <span class="bg-cg-card border border-cg-border text-amber-300 px-3 py-1 rounded-full">${game.category}</span>
+                        <span class="bg-cg-card border border-cg-border text-gray-300 px-3 py-1 rounded-full">${game.size}</span>
+                        <span class="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-3 py-1 rounded-full">صحة الروابط: ${healthScore}%</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">${game.title}</h1>
+                    <p class="text-sm sm:text-base text-gray-300 leading-relaxed max-w-2xl">${game.story || game.description}</p>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <a href="${game.mirrors?.mediafire || '#'}" target="_blank" rel="noopener noreferrer" class="btn-mediafire text-white px-6 py-3 rounded-xl text-sm font-black flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> تحميل من MediaFire
+                        </a>
+                        <button type="button" onclick="openGameModal(${game.id})" class="bg-cg-card hover:bg-white/10 border border-cg-border text-white px-5 py-3 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-cg-mfCyan"></i> عرض كل التفاصيل والمتطلبات
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2">
+                        <button type="button" onclick="goToHeroSlide(${activeIdx - 1})" class="w-9 h-9 rounded-xl bg-cg-card border border-cg-border hover:border-cg-red text-white flex items-center justify-center transition" title="السابق">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                        <button type="button" onclick="goToHeroSlide(${activeIdx + 1})" class="w-9 h-9 rounded-xl bg-cg-card border border-cg-border hover:border-cg-red text-white flex items-center justify-center transition" title="التالي">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <span class="text-[11px] text-cg-muted mr-2">يتغير تلقائياً كل 5 ثوانٍ</span>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 relative h-72 sm:h-96 lg:h-[420px] overflow-hidden bg-black">
+                    <img src="${game.fallbackCover || game.cover}" alt="${game.title}"
+                        onerror="handleImageError(this, '${game.title.replace(/'/g, '')}', '${game.category}', '${game.cover || ''}')"
+                        class="w-full h-full object-cover object-center scale-105 opacity-90">
+                    <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-l from-cg-surface via-cg-surface/20 to-transparent"></div>
+                </div>
+            `;
+        }
+
+        function renderGamePage(slug) {
+            const view = document.getElementById('gamePageView');
+            if (!view) return;
+            const game = gamesList.find(g => g.slug === slug) || gamesList[0];
+            if (!game) return;
+            view.innerHTML = `
+                <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+                    <a href="#/" class="inline-flex items-center gap-2 text-xs font-bold text-cg-muted hover:text-white transition">
+                        <i class="fa-solid fa-arrow-right"></i> العودة للرئيسية
+                    </a>
+                    <div class="bg-cg-surface border border-cg-border rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row gap-6 items-start">
+                        <img src="${game.cover}" alt="${game.title}" onerror="handleImageError(this, '${game.title.replace(/'/g, '')}', '${game.category}', '${game.fallbackCover || ''}')" class="w-full md:w-64 aspect-[3/4] object-cover rounded-2xl border border-cg-border bg-black">
+                        <div class="flex-1 space-y-4 text-right">
+                            <h1 class="text-3xl font-black text-white">${game.title}</h1>
+                            <p class="text-sm text-gray-300 leading-relaxed">${game.story || game.description}</p>
+                            <div class="flex flex-wrap gap-2 text-xs font-bold">
+                                <span class="bg-cg-red text-white px-3 py-1 rounded-full">${game.category}</span>
+                                <span class="bg-cg-card border border-cg-border text-amber-300 px-3 py-1 rounded-full">${game.size}</span>
+                                <span class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">صحة الروابط: ${game.healthScore || 95}%</span>
+                            </div>
+                            <button type="button" onclick="openGameModal(${game.id})" class="btn-mediafire text-white px-6 py-3 rounded-xl text-sm font-black inline-flex items-center gap-2">
+                                <i class="fa-solid fa-expand"></i> فتح كافة التفاصيل والروابط والمتطلبات
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openReportModal(gameId) {
+            const game = gamesList.find(g => g.id === Number(gameId));
+            if (!game) return;
+            currentReportGameId = game.id;
+            const titleEl = document.getElementById('reportGameTitle');
+            if (titleEl) titleEl.textContent = game.title;
+            document.getElementById('reportModal')?.classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal')?.classList.add('hidden');
+            currentReportGameId = null;
+        }
+
+        function submitBrokenReport(e) {
+            e.preventDefault();
+            const game = gamesList.find(g => g.id === Number(currentReportGameId));
+            if (!game) return;
+            const mirror = document.getElementById('reportMirror')?.value || 'MediaFire';
+            const note = document.getElementById('reportNote')?.value.trim() || '';
+            reports.unshift({
+                id: Date.now(),
+                gameId: game.id,
+                gameTitle: game.title,
+                mirror,
+                note,
+                date: TODAY_DATE
+            });
+            localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+            updateBadges();
+            closeReportModal();
+            showToast('تم إرسال البلاغ بنجاح للمسؤول');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('adminPasswordInput')?.value || '';
+            if (pass === 'admin123') {
+                sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, '1');
+                renderAdmin();
+                showToast('مرحباً بك في لوحة التحكم');
+            } else {
+                showToast('كلمة المرور غير صحيحة', true);
+            }
+        }
+
+        function renderAdmin() {
+            const isAuth = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === '1';
+            document.getElementById('adminLoginBox')?.classList.toggle('hidden', isAuth);
+            document.getElementById('adminDashboard')?.classList.toggle('hidden', !isAuth);
+            if (!isAuth) return;
+            const countEl = document.getElementById('adminGamesCount');
+            if (countEl) countEl.textContent = gamesList.length;
+            renderAdminGamesTable();
+            renderAdminReports();
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+            renderAdmin();
+            showToast('تم تسجيل الخروج من لوحة التحكم');
+        }
+
+        function switchAdminTab(tab) {
+            const tabs = {
+                manage: { panel: 'adminTabManage', btn: 'tabManageBtn' },
+                add: { panel: 'adminTabAdd', btn: 'tabAddBtn' },
+                reports: { panel: 'adminTabReports', btn: 'tabReportsBtn' }
+            };
+            Object.entries(tabs).forEach(([key, ids]) => {
+                const isActive = key === tab;
+                document.getElementById(ids.panel)?.classList.toggle('hidden', !isActive);
+                const btn = document.getElementById(ids.btn);
+                if (btn) {
+                    btn.classList.toggle('bg-cg-red', isActive);
+                    btn.classList.toggle('text-white', isActive);
+                    btn.classList.toggle('bg-cg-card', !isActive);
+                    btn.classList.toggle('text-gray-300', !isActive);
+                    btn.classList.toggle('border', !isActive);
+                    btn.classList.toggle('border-cg-border', !isActive);
+                }
+            });
+        }
+
+        function verifyGameToday(id) {
+            const game = gamesList.find(g => g.id === Number(id));
+            if (!game) return;
+            game.checkedDate = TODAY_DATE;
+            game.healthScore = 100;
+            localStorage.setItem(STORAGE_KEYS.GAMES, JSON.stringify(gamesList));
+            renderAdminGamesTable();
+            applyFiltersAndRender();
+            showToast(`تم تحديث فحص ${game.title} بتاريخ اليوم`);
+        }
+
+        function deleteGame(id) {
+            gamesList = gamesList.filter(g => g.id !== Number(id));
+            localStorage.setItem(STORAGE_KEYS.GAMES, JSON.stringify(gamesList));
+            updateBadges();
+            renderAdmin();
+            applyFiltersAndRender();
+            showToast('تم حذف اللعبة بنجاح');
+        }
+
+        function renderAdminGamesTable() {
+            const tbody = document.getElementById('adminGamesTableBody');
+            if (!tbody) return;
+            const query = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = gamesList.filter(g => !query || g.title.toLowerCase().includes(query)).slice(0, 80);
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-cg-muted text-xs">لا توجد نتائج مطابقة.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(g => `
+                <tr class="hover:bg-white/5 transition">
+                    <td class="p-3.5 font-bold text-white">${g.title}</td>
+                    <td class="p-3.5 text-gray-300">${g.category}</td>
+                    <td class="p-3.5 text-gray-300">${g.version || 'v1.0'} • ${g.size}</td>
+                    <td class="p-3.5 text-emerald-400">${g.checkedDate || TODAY_DATE}</td>
+                    <td class="p-3.5">
+                        <div class="flex items-center justify-center gap-2">
+                            <button type="button" onclick="verifyGameToday(${g.id})" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">فحص اليوم</button>
+                            <button type="button" onclick="openGameModal(${g.id})" class="bg-cg-card hover:bg-white/10 text-gray-200 border border-cg-border px-2.5 py-1 rounded-lg text-[11px] font-bold transition">عرض</button>
+                            <button type="button" onclick="deleteGame(${g.id})" class="bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">حذف</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteReport(id) {
+            reports = reports.filter(r => r.id !== Number(id));
+            localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+            updateBadges();
+            renderAdminReports();
+        }
+
+        function renderAdminReports() {
+            const list = document.getElementById('adminReportsList');
+            if (!list) return;
+            if (!reports.length) {
+                list.innerHTML = `<div class="bg-cg-card border border-cg-border rounded-2xl p-8 text-center text-xs text-cg-muted">لا توجد بلاغات حالياً — جميع الروابط تعمل بشكل ممتاز.</div>`;
+                return;
+            }
+            list.innerHTML = reports.map(r => `
+                <div class="bg-cg-card border border-cg-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1 text-right">
+                        <div class="text-sm font-black text-white">${r.gameTitle} <span class="text-amber-400 text-xs font-bold">(${r.mirror})</span></div>
+                        <p class="text-xs text-gray-300">${r.note || 'بدون ملاحظة إضافية'}</p>
+                        <div class="text-[11px] text-cg-muted">${r.date || TODAY_DATE}</div>
+                    </div>
+                    <button type="button" onclick="deleteReport(${r.id})" class="bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0">حذف البلاغ</button>
+                </div>
+            `).join('');
+        }
+
+        function clearAllReports() {
+            reports = [];
+            localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+            updateBadges();
+            renderAdminReports();
+        }
+
+        function exportGamesJSON() {
+            const blob = new Blob([JSON.stringify(gamesList, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'games.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetDefaultData() {
+            gamesList = buildDefaultGames();
+            localStorage.setItem(STORAGE_KEYS.GAMES, JSON.stringify(gamesList));
+            renderAdmin();
+            applyFiltersAndRender();
+            renderHeroCarousel();
+            renderLatestUpdates();
+            showToast('تمت استعادة البيانات الافتراضية');
+        }
+
+        function saveGameFromForm(e) {
+            e.preventDefault();
+            const title = document.getElementById('formTitle')?.value.trim();
+            if (!title) return;
+            const id = Date.now();
+            const newGame = {
+                id,
+                slug: `${slugify(title)}-${id}`,
+                title,
+                category: document.getElementById('formCategory')?.value || 'أكشن',
+                size: document.getElementById('formSize')?.value || '50 GB',
+                year: document.getElementById('formYear')?.value || '2026',
+                version: document.getElementById('formVersion')?.value || 'v1.0',
+                cover: document.getElementById('formCover')?.value || createFallbackPosterDataURI(title),
+                description: document.getElementById('formDesc')?.value || `نسخة PC كاملة من لعبة ${title}.`,
+                checkedDate: TODAY_DATE,
+                healthScore: 100,
+                password: document.getElementById('formPassword')?.value || 'chimpergeven.com',
+                mirrors: {
+                    mediafire: document.getElementById('formMediaFire')?.value || `https://www.mediafire.com/?s=${encodeURIComponent(title)}`,
+                    gofile: document.getElementById('formGofile')?.value || `https://gofile.io/?q=${encodeURIComponent(title)}`,
+                    pixeldrain: document.getElementById('formPixeldrain')?.value || `https://pixeldrain.com/?q=${encodeURIComponent(title)}`
+                },
+                minSpecs: {
+                    cpu: document.getElementById('formMinCpu')?.value || 'Intel Core i5-8400',
+                    ram: document.getElementById('formMinRam')?.value || '8 GB',
+                    gpu: document.getElementById('formMinGpu')?.value || 'GTX 1060 6GB',
+                    storage: document.getElementById('formMinStorage')?.value || '60 GB SSD'
+                }
+            };
+            gamesList.unshift(newGame);
+            localStorage.setItem(STORAGE_KEYS.GAMES, JSON.stringify(gamesList));
+            document.getElementById('adminGameForm')?.reset();
+            switchAdminTab('manage');
+            renderAdmin();
+            applyFiltersAndRender();
+            showToast('تمت إضافة اللعبة بنجاح');
+        }
+
+        function cancelEditGame() {
+            document.getElementById('adminGameForm')?.reset();
+            switchAdminTab('manage');
+        }
+
+        function goToHeroSlide(index) {
+            const total = Math.min(24, gamesList.length);
+            if (!total) return;
+            heroIndex = ((index % total) + total) % total;
+            renderHeroCarousel();
+            startHeroTimer();
+        }
+
+        function startHeroTimer() {
+            if (heroTimer) clearInterval(heroTimer);
+            if (!gamesList.length) return;
+            heroTimer = setInterval(() => {
+                if (isHeroPaused) return;
+                const homeView = document.getElementById('homeView');
+                if (homeView && homeView.classList.contains('hidden')) return;
+                const total = Math.min(24, gamesList.length);
+                heroIndex = (heroIndex + 1) % total;
+                renderHeroCarousel();
+            }, 5000);
+        }
+
+        function handleRouter() {
+            const hash = window.location.hash || '#/';
+            const homeView = document.getElementById('homeView');
+            const gameView = document.getElementById('gamePageView');
+            const adminView = document.getElementById('adminView');
+
+            homeView?.classList.add('hidden');
+            gameView?.classList.add('hidden');
+            adminView?.classList.add('hidden');
+
+            if (hash.startsWith('#/game/')) {
+                const slug = hash.replace('#/game/', '');
+                gameView?.classList.remove('hidden');
+                renderGamePage(slug);
+            } else if (hash === '#/admin') {
+                adminView?.classList.remove('hidden');
+                renderAdmin();
+            } else {
+                homeView?.classList.remove('hidden');
+                renderHeroCarousel();
+                renderLatestUpdates();
+                renderRecentlyViewed();
+                applyFiltersAndRender();
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const input = document.getElementById('searchInput');
+            const box = document.getElementById('searchSuggestions');
+            if (box && input && !input.contains(e.target) && !box.contains(e.target)) {
+                box.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                closeGameModal();
+                closeReportModal();
+            }
+        });
+
+        window.addEventListener('hashchange', handleRouter);
+
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('backToTopBtn');
+            if (btn) btn.classList.toggle('hidden', window.scrollY < 450);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.GAMES));
+                gamesList = Array.isArray(saved) && saved.length ? saved : buildDefaultGames();
+            } catch {
+                gamesList = buildDefaultGames();
+            }
+            updateBadges();
+            handleRouter();
+            startHeroTimer();
+        });
+    </script>
+</body>
+</html>
